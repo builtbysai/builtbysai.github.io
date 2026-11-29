@@ -9,7 +9,7 @@
 <link rel="icon" href="../images/marks/butterfly.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=audit">
 <link rel="stylesheet" href="../site-theme.css?v=audit">
-<link rel="stylesheet" href="living.css?v=living">
+<link rel="stylesheet" href="living.css?v=keepsake">
 <script src="../site-theme.js?v=living"></script>
 <script type="module" src="../site-world.js?v=living"></script>
 <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
@@ -22,7 +22,10 @@
     <picture class="box-closed" aria-hidden="true"><img src="assets/music-box-closed.webp" width="1200" height="900" alt=""></picture>
     <picture class="box-opened" aria-hidden="true"><img data-src="assets/music-box-open.webp" width="1200" height="900" alt=""></picture>
     <picture class="box-raised-lid" aria-hidden="true"><img data-src="assets/music-box-open.webp" width="1200" height="900" alt=""></picture>
-    <canvas aria-hidden="true"></canvas>
+    <canvas class="box-plate-brass" aria-hidden="true"></canvas>
+    <canvas class="box-object" tabindex="0" role="group" aria-label="Inspect the music box. Drag to turn, scroll or pinch to zoom. Keyboard arrows turn, plus and minus zoom, Home resets the view." hidden></canvas>
+    <button class="box-key-hit" type="button" aria-label="Turn the winding key" tabindex="-1" hidden></button>
+    <button class="box-butterfly-hit" type="button" aria-label="Play or pause the music box" tabindex="-1" hidden></button>
     <button class="box-lid-hit" type="button" aria-label="Open the music box" aria-expanded="false" aria-controls="box-playback"></button>
     <div class="box-invitation" aria-hidden="true">Open the music box</div>
     <div id="box-playback" class="box-tools" hidden>
@@ -31,11 +34,12 @@
       </button>
       <button class="box-play" type="button" disabled>Play</button>
       <button class="box-lid" type="button">Close</button>
+      <button class="box-reset" type="button" aria-label="Reset the view" hidden>Reset view</button>
     </div>
     <div class="box-charge" aria-hidden="true" hidden></div>
     <p class="world-sr" role="status"></p>
   </div>
 </main>
-<script type="module" src="music-box.js?v=living"></script>
+<script type="module" src="music-box.js?v=keepsake"></script>
 </body>
 </html>

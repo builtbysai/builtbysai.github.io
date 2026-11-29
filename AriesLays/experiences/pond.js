@@ -1,4 +1,4 @@
-import { bindStage, clamp, ellipse, height, image, motion, random, sprite, TAU, width } from './canvas.js?v=audit';
+import { bindStage, clamp, ellipse, height, image, motion, sprite, surface as buffer, width } from './canvas.js?v=audit';
 
 const columns = 144;
 const rows = 108;
@@ -20,40 +20,41 @@ uniform sampler2D field;
 uniform float time;
 uniform vec2 texel;
 
-float surface(vec2 p) {
-  return texture2D(field, p).r;
+vec2 flow(vec2 p) {
+  float a = sin(dot(p,vec2(19.0,43.0))-time*.94 + sin(p.y*8.0));
+  float b = sin(dot(p,vec2(-32.0,56.0))+time*.75 + a*.52);
+  float c = sin(dot(p,vec2(53.0,18.0))-time*1.22);
+  return vec2(a*.014+b*.011,c*.010+b*.014);
 }
 void main() {
-  vec2 p = uv * vec2(1.3333, 1.);
-  vec2 slope = vec2(
-    surface(uv + vec2(texel.x, 0.)) - surface(uv - vec2(texel.x, 0.)),
-    surface(uv + vec2(0., texel.y)) - surface(uv - vec2(0., texel.y))
-  );
-  float wind = sin(p.x * 19. + p.y * 31. - time * 1.06);
-  float drift = sin(p.x * 43. - p.y * 30. + time * .82 + wind * .67);
-  float crosswind = cos(p.x * 14. - p.y * 28. + time * .71);
-  // Fade displacement around the near bank so the lily pads retain their contours.
-  float bank = smoothstep(.68, .79, uv.x) *
-    (1. - smoothstep(.12, .22, uv.y - (uv.x - .73) * .62));
-  float waterline = 1. - bank;
-  vec2 ambient = vec2(wind * .0015 + crosswind * .00085, drift * .00125);
-  vec2 normal = (slope * .072 + ambient) * waterline;
-  vec3 reflection = texture2D(photograph, clamp(uv + normal, .002, .998)).rgb;
-  vec3 bed = texture2D(photograph, clamp(uv - normal * .28, .002, .998)).rgb;
-  float backlight = 1. - smoothstep(.08, .77, distance(uv, vec2(.22, .35)));
-  float shallows = smoothstep(.23, .91, uv.y) * (1. - smoothstep(.29, .88, uv.x));
-  float grazing = .19 + .70 * pow(1. - uv.y, 1.55);
-  vec3 filtered = bed * mix(vec3(.80, .97, .99), vec3(.95, 1.01, .99), shallows)
-    + vec3(.008, .026, .025) * (1. - shallows);
-  vec3 water = mix(filtered, reflection, grazing);
-  water = mix(water, reflection, bank);
-  float illumination = dot(reflection, vec3(.299, .587, .114));
-  float crest = clamp(dot(slope, vec2(-3.2, -4.65)), -.19, .55) * waterline;
-  water *= 1. + crest * (.26 + illumination * .64);
-  water += vec3(.76, .90, .72) * max(0., crest) * (.058 + backlight * .19);
-  float caustic = pow(max(0., drift * .42 + crosswind * .37 + wind * .18), 5.);
-  water += vec3(.72, .77, .48) * waterline * shallows * caustic * (.018 + illumination * .095);
-  gl_FragColor = vec4(water, 1.);
+  float east = texture2D(field,uv+vec2(texel.x,0.)).r;
+  float west = texture2D(field,uv-vec2(texel.x,0.)).r;
+  float north = texture2D(field,uv-vec2(0.,texel.y)).r;
+  float south = texture2D(field,uv+vec2(0.,texel.y)).r;
+  vec2 slope = vec2(east-west,(south-north)*1.37);
+  vec2 disturbance = slope * (.092 + uv.y * .029);
+  vec2 ripple = flow(uv);
+  vec3 normal = normalize(vec3(slope*3.2+ripple,1.));
+  vec3 eye = normalize(vec3((uv.x-.49)*.30,-.69+.65*uv.y,.40+uv.y*.64));
+  float fresnel = .032+.968*pow(1.-clamp(dot(eye,normal),.025,1.),5.);
+  vec2 q = clamp(uv+disturbance+ripple*.034,.002,.998);
+  vec3 env = texture2D(photograph,q).rgb;
+  vec3 transmission = texture2D(photograph,clamp(uv-disturbance*.25+ripple*.012,.002,.998)).rgb;
+  vec3 blue = vec3(.065,.28,.32);
+  float distance = .20+.80*uv.y;
+  vec3 submerged = mix(transmission*vec3(.73,.92,.94),blue,distance*.30);
+  vec3 water = mix(submerged,env,.79+fresnel*.21);
+  vec3 sunlight = normalize(vec3(-.26,-.73,.52));
+  vec3 halfway = normalize(sunlight+eye);
+  float shine = pow(max(dot(halfway,normal),0.),37.);
+  float baseShine = pow(max(dot(halfway, normalize(vec3(ripple,1.))),0.),37.);
+  float light = max((env.r+env.g+env.b)/3.-.49,0.);
+  float sparkle = clamp((shine-baseShine)*(.61+light*.6),-.07,.44);
+  float slopeLight = clamp(dot(slope,vec2(-1.6,-2.1)),-.24,.40);
+  water = water*(1.+slopeLight*.74)+vec3(1.,.82,.62)*sparkle*.65;
+  float airlight = .021 * (1.-smoothstep(.2,.63,uv.y));
+  water += vec3(.94,.86,.84)*airlight;
+  gl_FragColor = vec4(water,1.);
 }`;
 
 class WaterSurface {
@@ -70,10 +71,10 @@ class WaterSurface {
       for (let x = 0; x < columns; x++) {
         const a = x / columns, b = y / rows;
         const i = y * columns + x;
-        const bank = clamp((a - .57) * 2.9) * clamp((.53 - b) * 2.1);
+        const bank = clamp(a * 1.2) * clamp((.54 - b) * 1.6);
         const edge = Math.min(x, y, columns - 1 - x, rows - 1 - y);
-        this.depth[i] = .237 - bank * .086 + .015 * Math.sin(a * 10 + b * 16);
-        this.damping[i] = .994 - .131 * (1 - clamp(edge / 10)) ** 2 - bank * .012;
+        this.depth[i] = .263 - bank * .091 + .026 * Math.sin(a * 8 + b * 13);
+        this.damping[i] = .992 - .144 * (1 - clamp(edge / 10)) ** 2 - bank * .012;
       }
     }
   }
@@ -114,7 +115,8 @@ class WaterSurface {
         const end = start + columns - 2;
         for (let i = start; i < end; i++) {
           const at = current[i];
-          const laplacian = current[i - 1] + current[i + 1] + current[i - columns] + current[i + columns] - at * 4;
+          const laplacian = current[i - 1] + current[i + 1] - at * 2
+            + (current[i - columns] + current[i + columns] - at * 2) * .65;
           previous[i] = (at * 2 - previous[i] + laplacian * depth[i]) * damping[i];
         }
       }
@@ -196,130 +198,195 @@ function createWater(canvas, photo) {
   };
 }
 
-function shimmer(ctx, r) {
-  const radius = 5 + r.age * 162;
-  const color = Math.exp(-r.age * 1.47) * r.force;
-  for (let i = 0; i < 3; i++) {
-    const ring = radius - 9 * i;
-    if (ring < 2) continue;
-    ctx.beginPath();
-    ctx.ellipse(r.x, r.y, ring, ring * (.94 - i * .018), .12, .15 + i * .23, TAU - .42 - i * .41);
-    ctx.lineWidth = 1.38 - i * .26;
-    ctx.strokeStyle = `rgba(221,238,207,${color * (.35 - i * .07)})`;
-    ctx.stroke();
+// Pre-filter mirrored petals once. A steep falloff keeps each reflection attached
+// to the waterline as the flower lifts, tilts and rides across the same height field.
+function mirrored(image) {
+  const w = image.width, h = image.height;
+  const ctx = buffer(w,h);
+  ctx.translate(0,h);
+  ctx.scale(1,-1);
+  ctx.filter = 'blur(1.6px) saturate(.71) brightness(.87)';
+  ctx.drawImage(image,0,0);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation = 'destination-in';
+  const mist=ctx.createLinearGradient(0,0,0,h);
+  mist.addColorStop(0,'#fff');
+  mist.addColorStop(.44,'#fffc');
+  mist.addColorStop(1,'#fff0');
+  ctx.fillStyle=mist;
+  ctx.fillRect(0,0,w,h);
+  return ctx.canvas;
+}
+
+function wetRim(image) {
+  const w=image.width,h=image.height;
+  const ctx=buffer(w,h);
+  ctx.translate(w*.5,h*.50);
+  ctx.scale(1.045,1.08);
+  ctx.drawImage(image,-w*.5,-h*.50,w,h*.91);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation='source-in';
+  const tint=ctx.createLinearGradient(w*.26,0,w*.71,h);
+  tint.addColorStop(0,'#f3e2cd00');
+  tint.addColorStop(.46,'#fde5bb00');
+  tint.addColorStop(.72,'#ffe5afcc');
+  tint.addColorStop(1,'#aee1ec86');
+  ctx.fillStyle=tint;ctx.fillRect(0,0,w,h);
+  return ctx.canvas;
+}
+
+function fallbackWater(ctx, photo, field) {
+  if (field.remaining <= 0 || motion.matches) {
+    ctx.drawImage(photo,0,0,width,height);
+    return;
+  }
+  const tiles = 25, step = width/tiles;
+  const sy = photo.height/height, sx = photo.width/width;
+  for (let y=0;y<height;y+=step) {
+    for (let x=0;x<width;x+=step) {
+      const a = field.sample(x+step*.8,y+step*.5) - field.sample(x+step*.2,y+step*.5);
+      const b = field.sample(x+step*.5,y+step*.8) - field.sample(x+step*.5,y+step*.2);
+      const ox = clamp(x+a*12,0,width-step), oy = clamp(y+b*8,0,height-step);
+      ctx.drawImage(photo,ox*sx,oy*sy,step*sx,step*sy,x,y,step+.4,step+.4);
+    }
   }
 }
 
 export async function mount(canvas) {
   const waterCanvas = canvas.parentElement.querySelector('.pond-reflection');
-  const [backdrop, ...petals] = await Promise.all(['pond', 'single-pink', 'single-ivory', 'single-berry'].map(name => image(name + '.webp?v=audit')));
-  const surface = new WaterSurface();
-  // Only the visible pond owns a context. Browsers that cannot allocate one use Canvas.
+  const [backdrop,...flowers] = await Promise.all([
+    'macro-water','cherry-cream','cherry-blush','cherry-rose','cherry-petal-a','cherry-petal-b','cherry-petal-c'
+  ].map(name=>image(name+'.webp')));
+  const reflections = flowers.map(mirrored);
+  const rims = flowers.map(wetRim);
+  const waterline = new WaterSurface();
   let water = null, initialized = false, rendered = false, waterFrame = -1;
   function setup() {
     if (initialized) return;
     initialized = true;
-    try { water = createWater(waterCanvas, backdrop); } catch { water = null; }
+    try { water = createWater(waterCanvas,backdrop); } catch { water = null; }
   }
-  waterCanvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    rendered = false;
-  });
-  waterCanvas.addEventListener('webglcontextrestored', () => {
+  waterCanvas.addEventListener('webglcontextlost',event=>{event.preventDefault();rendered=false;});
+  waterCanvas.addEventListener('webglcontextrestored',()=>{
     initialized = false;
-    surface.dirty = true;
+    waterline.dirty = true;
     waterFrame = -1;
     setup();
   });
 
-  // Loose clusters stay clear of the strongest reflected light and leave open water.
   const composition = [
-    [141,271,26,0,-.62], [198,389,33,1,.42], [231,422,25,2,-.31], [297,375,23,0,.86],
-    [351,463,33,0,-.76], [386,511,42,1,.33], [549,292,27,1,-.19], [574,329,25,2,.84],
-    [651,380,34,0,-.51], [686,441,39,2,.38], [614,514,33,0,1.22]
+    [658,140,57,4,.31,.0], [175,172,72,4,-.2,.0], [533,194,87,3,-.38,.0],
+    [103,258,166,0,-.14,.0], [613,263,145,2,.16,.0], [300,283,75,5,.44,.0],
+    [379,365,204,1,-.08,.0], [731,410,112,3,-.55,.0], [179,423,112,5,.14,.0],
+    [534,462,107,4,-.29,.0], [39,548,207,2,.49,1.7], [790,555,213,0,-.46,1.4],
+    [282,528,101,3,-.37,.4]
   ];
-  const objects = composition.map(([x, y, width, type, angle], i) => ({
-    x, y, vx: 0, vy: 0, angle, seed: i * 4.519, spin: 0, heave: 0, lift: 0, pitch: 0,
-    width, image: petals[type], shape: [.66, .80, .76][type]
+  const objects = composition.map(([x,y,span,type,angle,blur], i) => ({
+    x,y,homeX:x,homeY:y,vx:0,vy:0,angle,span,blur,type,seed:i*4.519,spin:0,heave:0,lift:0,pitch:0,
+    image:flowers[type], reflection:reflections[type], rim:rims[type],
+    plane:.56+.17*y/height + (type<3?.03:0)
   }));
-  let ripples = [], dragPoint = null, dragged = false;
-
-  function disturb(p, force = 1) {
-    surface.disturb(p.x, p.y, force);
-    if (motion.matches) ripples = [];
-    if (ripples.length >= 10) ripples.shift();
-    ripples.push({ ...p, force, age: motion.matches ? .26 : 0 });
+  let gesture = null, dragged = false;
+  const kick = (p,force=1) => waterline.disturb(p.x,p.y,force,3.4+force*2.7);
+  function point(event) {
+    const r = canvas.getBoundingClientRect();
+    return {x:(event.clientX-r.left)*width/r.width,y:(event.clientY-r.top)*height/r.height};
+  }
+  canvas.addEventListener('pointerdown',event=>{
+    if (!event.isPrimary||event.button!==0) return;
+    gesture = { id:event.pointerId, ...point(event) };
+    dragged = false;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if (event.pointerId!==gesture?.id || motion.matches) return;
+    const p = point(event);
+    const distance = Math.hypot(p.x-gesture.x,p.y-gesture.y);
+    if (distance<23) return;
+    const strike = clamp(.22+distance*.0028,.24,.62);
+    kick(p,strike);
+    gesture={id:event.pointerId,...p};
+    dragged=true;
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    canvas.addEventListener(type,event=>{if (gesture?.id===event.pointerId) gesture=null;});
   }
 
-  bindStage(canvas, {
-    resize(w, h) {
-      waterCanvas.width = Math.min(w, 744);
-      waterCanvas.height = Math.min(h, 558);
-      waterFrame = -1;
+  bindStage(canvas,{
+    resize(w,h) {
+      const ratio=Math.min(1,820/w,615/h);
+      waterCanvas.width=Math.max(1,Math.round(w*ratio));
+      waterCanvas.height=Math.max(1,Math.round(h*ratio));
+      waterFrame=-1;
     },
-    press() { dragPoint = null; dragged = false; },
     activate(p, _, event) {
-      if (event.detail && dragged) { dragged = false; return; }
-      if (!event.detail) p = { x: random(140, 660), y: random(225, 455) };
-      disturb(p);
+      if (event.detail && dragged) { dragged=false; return; }
+      if (!event.detail) p={x:width*.47,y:height*.59};
+      kick(p);
       if (motion.matches) for (const petal of objects) {
-        const dx = petal.x - p.x, dy = petal.y - p.y;
-        const distance = Math.hypot(dx, dy);
-        if (distance > 1 && distance < 125) {
-          petal.x += dx / distance * 10;
-          petal.y += dy / distance * 10;
+        const dx=petal.x-p.x,dy=petal.y-p.y;
+        const distance=Math.hypot(dx,dy);
+        if (distance>1&&distance<136) {
+          petal.x+=dx/distance*8;
+          petal.y+=dy/distance*7;
         }
       }
     },
-    move(p, _, event) {
-      if (event.buttons !== 1 || motion.matches) { dragPoint = null; return; }
-      if (dragPoint && Math.hypot(p.x - dragPoint.x, p.y - dragPoint.y) < 29) return;
-      disturb(p, .32);
-      dragPoint = p;
-      dragged = true;
-    },
-    leave() { dragPoint = null; },
-    draw(ctx, dt, t) {
+    draw(ctx,dt,t) {
       if (!motion.matches) setup();
-      surface.step(dt);
-      if (water && (waterFrame < 0 || t - waterFrame >= 1 / 33)) {
-        rendered = water(t, surface.encode());
-        waterFrame = t;
+      waterline.step(dt);
+      if (water && !motion.matches && (waterFrame<0 || t-waterFrame>=1/35)) {
+        rendered=water(t,waterline.encode());
+        waterFrame=t;
       }
-      ctx.clearRect(0, 0, width, height);
-      if (!rendered || motion.matches) ctx.drawImage(backdrop, 0, 0, width, height);
-      for (const r of ripples) {
-        r.age += dt;
-        if (!rendered || motion.matches) shimmer(ctx, r);
-      }
-      ripples = ripples.filter(r => r.age < 2.5);
+      ctx.clearRect(0,0,width,height);
+      if (!rendered||motion.matches) fallbackWater(ctx,backdrop,waterline);
       for (const petal of objects) {
-        const dx = surface.sample(petal.x - cell, petal.y) - surface.sample(petal.x + cell, petal.y);
-        const dy = surface.sample(petal.x, petal.y - cell) - surface.sample(petal.x, petal.y + cell);
-        const elevation = surface.sample(petal.x, petal.y);
-        const eddy = .61 * Math.sin(t * .21 + petal.y / 160) + .39 * Math.cos(t * .29 - petal.x / 183);
-        const currentX = 2.3 + eddy * 2.0 + (width / 2 - petal.x) * .012;
-        const currentY = Math.sin(petal.x / 159 - t * .24) * 4.0 + (height / 2 - petal.y) * .009;
-        const drag = Math.exp(-dt * 2.7);
-        petal.vx = clamp((petal.vx + (currentX + dx * 1780) * dt) * drag, -52, 52);
-        petal.vy = clamp((petal.vy + (currentY + dy * 1780) * dt) * drag, -52, 52);
-        const pitch = dx * Math.sin(petal.angle) - dy * Math.cos(petal.angle);
-        petal.spin = (petal.spin + pitch * dt * 23) * drag;
-        petal.x = clamp(petal.x + petal.vx * dt, 18, width - 18);
-        petal.y = clamp(petal.y + petal.vy * dt, 22, height - 18);
-        petal.angle += dt * (petal.spin + eddy * .041 + Math.sin(t * .56 + petal.seed) * .033);
-        petal.heave = (petal.heave + (elevation * 19 - petal.lift) * dt * 37) * Math.exp(-dt * 8.2);
-        petal.lift = clamp(petal.lift + petal.heave * dt, -4.1, 4.1);
-        petal.pitch += (clamp(pitch * .32, -.18, .18) - petal.pitch) * (1 - Math.exp(-dt * 7.2));
-        const flatten = petal.shape + Math.sin(t * .72 + petal.seed) * .035 + petal.pitch;
-        const x = petal.x, y = petal.y - petal.lift;
-        // A narrow contact shadow anchors the petal to the surface.
-        ellipse(ctx, x + 1, petal.y + 2.8, petal.width * .37, petal.width * .094, '#142a2561', petal.angle);
+        const {type}=petal;
+        const span=petal.span;
+        const dx=waterline.sample(petal.x-cell,petal.y)-waterline.sample(petal.x+cell,petal.y);
+        const dy=waterline.sample(petal.x,petal.y-cell)-waterline.sample(petal.x,petal.y+cell);
+        const elevation=waterline.sample(petal.x,petal.y);
+        const drift=Math.sin(t*.38+petal.y/113)*3.5 + Math.cos(t*.25-petal.seed)*2.6;
+        const restoringX=(petal.homeX-petal.x)*.12, restoringY=(petal.homeY-petal.y)*.12;
+        const drag=Math.exp(-dt*(type<3?2.3:1.9));
+        const move=type<3 ? 12 : 19;
+        petal.vx=clamp((petal.vx+(2.1+drift+restoringX+dx*1460)*dt)*drag,-move,move);
+        petal.vy=clamp((petal.vy+(Math.sin(t*.47+petal.x/126)*2.7+restoringY+dy*980)*dt)*drag,-move,move);
+        petal.x+=petal.vx*dt;
+        petal.y+=petal.vy*dt;
+        const tilt=dx*Math.sin(petal.angle)-dy*Math.cos(petal.angle);
+        petal.spin=(petal.spin+tilt*dt*14)*drag;
+        petal.angle+=dt*(petal.spin*.57 + Math.sin(t*.36+petal.seed)*.032);
+        petal.heave=(petal.heave+(elevation*14-petal.lift)*dt*32)*Math.exp(-dt*7.9);
+        petal.lift=clamp(petal.lift+petal.heave*dt,-5,5);
+        petal.pitch+=(clamp(tilt*.36,-.14,.14)-petal.pitch)*(1-Math.exp(-dt*7.3));
+        const x=petal.x,y=petal.y-petal.lift+.75*Math.sin(t*1.12+petal.seed);
+        const squash=petal.plane+petal.pitch+Math.sin(t*.64+petal.seed)*.023;
         ctx.save();
-        ctx.globalAlpha = .092;
-        sprite(ctx, petal.image, x - dx * 1.8, petal.y + 3.2, petal.width * .94, petal.angle, flatten * .60);
+        ctx.globalAlpha=type<3?.58:.31;
+        sprite(ctx,petal.reflection,x-dx*4.5,petal.y+span*.254,span*.94,-petal.angle*.68,squash*.64);
         ctx.restore();
-        sprite(ctx, petal.image, x, y, petal.width, petal.angle, flatten);
+        ctx.save();
+        const contact=ctx.createRadialGradient(x+1,petal.y+span*.105,0,x+1,petal.y+span*.105,span*.37);
+        contact.addColorStop(0,'#092a3b95');
+        contact.addColorStop(.57,'#20485360');
+        contact.addColorStop(1,'#20485300');
+        ctx.translate(x,petal.y+span*.108);
+        ctx.rotate(petal.angle*.67);
+        ctx.scale(1,.34);
+        ctx.translate(-x,-petal.y-span*.108);
+        ellipse(ctx,x+1,petal.y+span*.105,span*.37,span*.37,contact);
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha=.52+clamp(Math.abs(dx)*3,0,.28);
+        sprite(ctx,petal.rim,x,y+span*.032,span*1.085,petal.angle,squash);
+        ctx.restore();
+        if (petal.blur) {
+          ctx.save();ctx.filter=`blur(${petal.blur}px)`;
+          sprite(ctx,petal.image,x,y,span,petal.angle,squash);
+          ctx.restore();
+        } else sprite(ctx,petal.image,x,y,span,petal.angle,squash);
       }
     }
   });

@@ -244,12 +244,14 @@ reset.addEventListener('click', () => {
 const zipOpen = document.querySelector('#zip-open');
 const zipDialog = document.querySelector('.zip-dialog');
 let zipMount;
-zipOpen.addEventListener('click', () => {
+function openZipline() {
   cancelGesture();
   if (!zipDialog.open) zipDialog.showModal();
-  zipMount ||= import('./zipline.js').then(module => module.mount(zipDialog)).catch(error => {
+  zipMount ||= import('./zipline.js?v=coast').then(module => module.mount(zipDialog)).catch(error => {
     console.error(error);
     zipMount = null;
   });
-});
-zipDialog.addEventListener('close', () => zipOpen.focus());
+}
+zipOpen.addEventListener('click',openZipline);
+zipDialog.addEventListener('close',()=>zipOpen.focus({preventScroll:true}));
+if(location.hash==='#ziplining')openZipline();

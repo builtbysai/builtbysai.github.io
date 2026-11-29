@@ -1,5 +1,5 @@
 import { bindStage, clamp, ellipse, grain, height, image, mix, motion, radial, seeded, smooth, sprite, surface, width } from './canvas.js?v=audit';
-import { mountJournal } from './garden-journal.js?v=living';
+import { mountJournal } from './garden-journal.js?v=growth';
 import { drawButterfly } from './butterfly-flight.js?v=living';
 
 const species = [
@@ -48,6 +48,7 @@ function background(meadow) {
 }
 
 function drawLeaf(ctx, x, y, length, angle, narrow, light) {
+  if (length < .35) return;
   const breadth = length * narrow;
   ctx.save();
   ctx.translate(x, y);
@@ -80,104 +81,187 @@ function drawLeaf(ctx, x, y, length, angle, narrow, light) {
 }
 
 
-function tip(ctx, flower, x, y, size, angle, open) {
-  if (open > .992) {
-    sprite(ctx, flower, x, y, size, angle);
-    return;
+const grown = 7.6;
+const development = [
+  { stem: 3.25, bloom: 4.3, finish: 6.45, nodes: [.14,.35,.64], petals: 9, center: [.45,.82] },
+  { stem: 3.9, bloom: 4.7, finish: 7.30, nodes: [.17,.39,.58,.76], petals: 15, center: [.56,.44] },
+  { stem: 4.2, bloom: 4.75, finish: 7.15, nodes: [.18,.34,.55,.73], petals: 18, center: [.52,.50] },
+  { stem: 4.0, bloom: 4.62, finish: 7.15, nodes: [.05,.08,.13], petals: 8, center: [.51,.59], branches: [[.79,38,24,.42],[.89,26,17,.27]] },
+  { stem: 3.65, bloom: 4.46, finish: 6.85, nodes: [.16,.34,.51,.72], petals: 10, center: [.48,.56], branches: [[.70,59,48,.36]] },
+  { stem: 3.1, bloom: 4.14, finish: 6.58, nodes: [.09,.18,.29], petals: 8, center: [.52,.50], branches: [[.61,42,20,.39]] }
+];
+const slip = (age, from, to) => smooth((age - from) / (to - from));
+
+function leaf(ctx, plant, node, point, unfolding, wind) {
+  const {scale,kind,side} = plant;
+  const type = species[kind];
+  const dir = (node + side) % 2 ? 1 : -1;
+  const reach = type.leaf * scale * (1 - node * .092) * unfolding;
+  const natural = [-.76,-.47,-.83,-.20,-.59,-.44][kind];
+  const bend = natural + (1-unfolding) * -.85 + wind * .014;
+  const angle = dir === 1 ? bend : Math.PI - bend;
+  if (kind === 1 || kind === 4 || kind === 5) {
+    const n = kind === 4 ? 6 : kind === 1 ? 3 : 2;
+    const end = { x: point.x + Math.cos(angle) * reach * .78, y: point.y + Math.sin(angle) * reach * .78 };
+    ctx.beginPath();
+    ctx.moveTo(point.x,point.y);
+    ctx.quadraticCurveTo(mix(point.x,end.x,.63),mix(point.y,end.y,.46) - reach*.11,end.x,end.y);
+    ctx.strokeStyle = '#617047';
+    ctx.lineWidth = scale * (kind === 4 ? .93 : 1.36);
+    ctx.stroke();
+    for (let j = 1; j <= n; j++) {
+      const at = j / (n+1);
+      const px = mix(point.x,end.x,at);
+      const py = (1-at)**2*point.y + 2*at*(1-at)*(mix(point.y,end.y,.46)-reach*.11) + at*at*end.y;
+      for (const v of [-1,1]) {
+        const open = slip(unfolding, at*.30, .46 + at*.42);
+        drawLeaf(ctx,px,py,reach*(kind===4?.39:.56)*(1-at*.41)*open,
+          angle+v*(kind===4?.71:.62), type.narrow*(.12+.88*open),v===1);
+      }
+    }
+    drawLeaf(ctx,end.x,end.y,reach*.34,angle,type.narrow*(.20+.80*unfolding),true);
+  } else {
+    drawLeaf(ctx,point.x,point.y,reach,angle,type.narrow*(.15+.85*unfolding),node%2===0);
   }
-  const finalHeight = size * flower.height / flower.width;
-  // The base stays seated in the calyx while the outer petals open from the center.
-  const segments = 18;
+}
+
+function affinePatch(ctx, source, target, texture) {
+  const [a,b,c] = source;
+  const [d,e,f] = target;
+  const u = b[0]-a[0], v = b[1]-a[1], w = c[0]-a[0], z = c[1]-a[1];
+  const determinant = u*z-v*w;
+  if (Math.abs(determinant) < 1e-6) return;
+  const m = ((e[0]-d[0])*z-(f[0]-d[0])*v)/determinant;
+  const n = ((e[1]-d[1])*z-(f[1]-d[1])*v)/determinant;
+  const p = (u*(f[0]-d[0])-w*(e[0]-d[0]))/determinant;
+  const q = (u*(f[1]-d[1])-w*(e[1]-d[1]))/determinant;
   ctx.save();
-  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(d[0],d[1]); ctx.lineTo(e[0],e[1]); ctx.lineTo(f[0],f[1]);
+  ctx.closePath(); ctx.clip();
+  ctx.transform(m,n,p,q,d[0]-m*a[0]-p*a[1],d[1]-n*a[0]-q*a[1]);
+  ctx.drawImage(texture,0,0);
+  ctx.restore();
+}
+
+function flowerHead(ctx, plant, point, size, angle, open, bud) {
+  const texture = plant.flower;
+  const { center, petals } = development[plant.kind];
+  const h = size * texture.height / texture.width;
+  const x = point.x, y = point.y - h*.29;
+  ctx.save();
+  ctx.translate(x,y);
   ctx.rotate(angle);
-  for (let i = 0; i < segments; i++) {
-    const start = Math.floor(i * flower.width / segments);
-    const end = Math.floor((i + 1) * flower.width / segments);
-    const position = (i + .5) / segments - .5;
-    const outward = Math.abs(position) * 2;
-    const spread = smooth((open - outward * .22) / .78);
-    const reach = mix(.35, 1, spread);
-    const xPosition = position * size * reach;
-    const segmentWidth = size / segments * (reach + spread * outward * .45) + .7;
-    const h = finalHeight * mix(.59, 1, spread);
-    const curl = (1 - spread) * outward * finalHeight * .26;
-    ctx.drawImage(flower, start, 0, end - start, flower.height,
-      xPosition - segmentWidth / 2, finalHeight * .5 - h + curl, segmentWidth, h);
+  if (open < .86 && bud > 0) {
+    const pinch = bud * (1 - open*.83);
+    const fill = ctx.createLinearGradient(-size*.105,0,size*.105,0);
+    fill.addColorStop(0,'#556440');
+    fill.addColorStop(.45, ['#c27380','#bd676c','#cda458','#a188aa','#c37f88','#947375'][plant.kind]);
+    fill.addColorStop(1,'#687a49');
+    ctx.translate(0,h*.29);
+    ctx.beginPath();
+    ctx.moveTo(0,3);
+    ctx.bezierCurveTo(-size*.12*pinch,-h*.11*pinch,-size*.10*pinch,-h*.32*pinch,size*.023*pinch,-h*.38*pinch);
+    ctx.bezierCurveTo(size*.12*pinch,-h*.31*pinch,size*.12*pinch,-h*.09*pinch,0,3);
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.translate(0,-h*.29);
+  }
+  if (open >= .993) {
+    ctx.drawImage(texture,-size/2,-h/2,size,h);
+  } else if (open > 0) {
+    const cx = center[0] * texture.width, cy = center[1] * texture.height;
+    const px = (center[0]-.5)*size, py = (center[1]-.5)*h + h*.27*(1-open);
+    const call = (r,a) => [cx+Math.cos(a)*texture.width*1.10*r,cy+Math.sin(a)*texture.height*1.10*r];
+    for (let i=0;i<petals;i++) {
+      const a = i / petals * Math.PI * 2;
+      const b = (i+1) / petals * Math.PI * 2;
+      const bias = (Math.sin(i*2.39 + plant.phase)+1)*.077;
+      const unfurl = slip(open,bias,.83+bias*.65);
+      if (!unfurl) continue;
+      const mid = (a+b)*.5;
+      const twist = (1-unfurl)*Math.sin(i*1.62+plant.phase)*.16;
+      const project = (r,theta) => {
+        const edge = smooth(r*1.9);
+        const fan = theta + twist * edge;
+        const openRadius = r * mix(.19 + .14*(1-edge),1,unfurl);
+        return [px + Math.cos(fan)*1.10*size*openRadius,
+          py + Math.sin(fan)*1.10*h*openRadius - h*.18*(1-unfurl)*edge
+            - Math.cos((theta-mid)*petals)*h*.035*(1-unfurl)*edge];
+      };
+      for (const anglePair of [[a,mid],[mid,b]]) {
+        const [l,r] = anglePair;
+        let inner = 0;
+        for (const outer of [.23,.50,1]) {
+          const quad = [[inner,l],[outer,l],[outer,r],[inner,r]];
+          for (const indices of inner ? [[0,1,2],[0,2,3]] : [[0,1,2]]) {
+            const vertices = indices.map(j=>quad[j]);
+            affinePatch(ctx,vertices.map(([radius,theta])=>call(radius,theta)),
+              vertices.map(([radius,theta])=>project(radius,theta)),texture);
+          }
+          inner = outer;
+        }
+      }
+    }
   }
   ctx.restore();
 }
 
 function renderPlant(ctx, plant, t) {
-  const { age, x, base, scale, lean, phase, kind, dim, matureHeight, flower } = plant;
-  const type = species[kind];
-  const growth = smooth(age / 1.95);
-  const sway = Math.sin(t * 1.23 + phase) * 7 + Math.sin(t * 2.11 + phase) * 2.3;
+  const { age, x, base, scale, lean, phase, kind, dim, matureHeight } = plant;
+  const type = species[kind], dev = development[kind];
+  const pace = .93 + (Math.cos(phase * 2.11) + 1) * .063;
+  const life = age >= grown ? grown : age * pace;
+  const body = slip(life,.22,dev.stem);
+  const extended = Math.max(.012 * slip(life,0,.3),body);
+  const wind = Math.sin(t * 1.19 + phase) * 6 + Math.sin(t * 2.37 + phase) * 1.65;
   const stalk = part => ({
-    x: x + (lean + sway) * part ** 2 + Math.sin(part * Math.PI) * lean * -.37,
-    y: base - matureHeight * part
+    x: x + (lean + wind) * part ** 2 + Math.sin(part*Math.PI)*lean*-.31,
+    y: base - matureHeight*part
   });
   ctx.save();
   ctx.globalAlpha = dim;
   ctx.lineCap = 'round';
-  const stemColor = ctx.createLinearGradient(x, base - matureHeight, x, base);
-  stemColor.addColorStop(0, '#859052');
-  stemColor.addColorStop(1, '#384e31');
-  for (let offset of [0, .9]) {
-    ctx.strokeStyle = offset ? '#c3c08489' : stemColor;
-    ctx.lineWidth = (offset ? .7 : 3.8) * scale;
-    ctx.beginPath();
-    ctx.moveTo(x + offset, base);
-    for (let i = 1; i <= 16; i++) {
-      const p = stalk(growth * i / 16);
-      ctx.lineTo(p.x + offset, p.y);
+  const root = slip(life,.03,.38);
+  if (root && life < 2.15) {
+    for (const [side,at] of [[-1,.17],[1,.19]]) {
+      drawLeaf(ctx,x,base - 5 * root,15*scale*root,side===1?-.76:Math.PI+.76,.28,true);
     }
+  }
+  const stem = ctx.createLinearGradient(x,base-matureHeight,x,base);
+  stem.addColorStop(0,'#8c9759'); stem.addColorStop(1,'#3c5232');
+  for (const offset of [0,.75]) {
+    ctx.beginPath(); ctx.moveTo(x+offset,base);
+    for (let i=1;i<=15;i++) {
+      const p=stalk(extended*i/15);
+      ctx.lineTo(p.x+offset,p.y);
+    }
+    ctx.strokeStyle=offset?'#d3cf958b':stem;
+    ctx.lineWidth=(offset?.65:kind===2?4.4:3.05)*scale;
     ctx.stroke();
   }
-  for (const [index, at] of (kind === 3 ? [.12, .18, .64] : [.16, .35, .54, .73]).entries()) {
-    const emerge = smooth((growth - at) * 5);
-    if (!emerge) continue;
+  for (const [index,at] of dev.nodes.entries()) {
+    if (extended < at) break;
+    const unfold = slip(life,dev.stem*(.21+at*.72) + index*.10,dev.stem*(.54+at*.76)+index*.12);
+    if (unfold) leaf(ctx,plant,index,stalk(at),unfold,wind*at);
+  }
+  const direction = plant.side ? -1 : 1;
+  for (const [index,[at,spread,rise,delay]] of (dev.branches || []).entries()) {
+    if (extended < at) continue;
+    const side = direction * (index%2 ? -1 : 1);
     const p = stalk(at);
-    const right = (index + plant.side) % 2;
-    const branchAngle = right ? -.44 : Math.PI + .48;
-    const len = type.leaf * scale * (1 - at * .55) * emerge;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    const bx = p.x + (right ? 1 : -1) * len * .19;
-    const by = p.y - len * .17;
-    ctx.quadraticCurveTo(p.x + (right ? 1 : -1) * len * .05, p.y - 3, bx, by);
-    ctx.strokeStyle = '#627448';
-    ctx.lineWidth = 1.65 * scale;
-    ctx.stroke();
-    drawLeaf(ctx, bx, by, len, branchAngle + sway * .009 + (right ? -.5 : .5) * (1 - emerge), type.narrow, index % 2);
-    if (kind === 1 || kind === 4 || kind === 5) {
-      drawLeaf(ctx, mix(p.x, bx, .67), mix(p.y, by, .67), len * .52, branchAngle + (right ? -.58 : .58), type.narrow, true);
-    }
+    const branch = slip(life,dev.stem*.62+delay,dev.stem+delay*.75);
+    const bx = p.x + side * spread * scale, by = p.y-rise*scale;
+    const mx = p.x + side*spread*.30*scale, my = p.y-rise*.86*scale;
+    const q = {x:mix(p.x,mx,branch),y:mix(p.y,my,branch)};
+    const tip = {x: mix(q.x,mix(mx,bx,branch),branch),y: mix(q.y,mix(my,by,branch),branch)};
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.quadraticCurveTo(q.x,q.y,tip.x,tip.y);
+    ctx.strokeStyle='#657649'; ctx.lineWidth=1.55*scale; ctx.stroke();
+    if (branch>.20) flowerHead(ctx,plant,tip,type.size*scale*(.57-index*.09),side*.30+wind*.014,
+      slip(life,dev.bloom+delay,dev.finish+delay*.45),slip(life,dev.stem*.84,dev.bloom+.1));
   }
-  const head = stalk(growth);
-  const open = smooth((age - 1.45) / 1.25);
-  if (age > .46) {
-    const bud = smooth((age - .46) / .65);
-    ellipse(ctx, head.x, head.y - 7 * scale, 6 * scale * bud * (1 - .86 * open), 15 * scale * bud, '#7c854a', lean * .01);
-  }
-  if (open > 0) {
-    const flowerWidth = type.size * scale;
-    const flowerY = head.y - flowerWidth * flower.height / flower.width * .29;
-    ctx.globalAlpha *= smooth(open * 5);
-    tip(ctx, flower, head.x, flowerY, flowerWidth, plant.angle + sway * .011, open);
-    if (kind === 3 || kind === 4) {
-      const p = stalk(.76);
-      const direction = plant.side === 1 ? -1 : 1;
-      const branchX = p.x + direction * (kind === 3 ? 39 : 54) * scale * open;
-      const branchY = p.y - 33 * scale * open;
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.quadraticCurveTo(p.x + direction * 17 * scale, p.y - 25, branchX, branchY);
-      ctx.strokeStyle = '#64744b';
-      ctx.lineWidth = 1.7 * scale;
-      ctx.stroke();
-      tip(ctx, flower, branchX, branchY - 12 * scale, flowerWidth * .56, direction * .42, smooth((open - .12) / .88));
-    }
+  if (life > dev.stem*.70) {
+    flowerHead(ctx,plant,stalk(extended),type.size*scale,plant.angle+wind*.012,
+      slip(life,dev.bloom,dev.finish),slip(life,dev.stem*.70,dev.bloom));
   }
   ctx.restore();
 }
@@ -190,17 +274,19 @@ function paintMaturePlants(plants, groups) {
     ctx.clearRect(0, matureTop, width, height - matureTop);
   }
   for (const plant of plants) {
-    if (plant.age < 3) continue;
+    if (plant.age < grown) continue;
     const ctx = groups[plant.base < 546 ? 0 : plant.base < 570 ? 1 : 2];
     ellipse(ctx, plant.x + 12, plant.base + 2, 18 * plant.scale, 4.7, '#3b3b2342', -.12);
     renderPlant(ctx, plant, 0);
   }
 }
 
+function layerWind(i,time) {
+  return Math.sin(time*1.23+i*.83)*(3.1+i*2.15)+Math.sin(time*.62+i)*2.7;
+}
 function swayLayers(ctx, layers, time) {
   for (let i = 0; i < layers.length; i++) {
-    const strength = 3.1 + i * 2.15;
-    const sway = Math.sin(time * 1.23 + i * .83) * strength + Math.sin(time * .62 + i) * 2.7;
+    const sway = layerWind(i,time);
     ctx.save();
     ctx.translate(0, 557 + i * 9);
     ctx.transform(1, 0, -sway / 315, 1, 0, 0);
@@ -236,7 +322,7 @@ export async function mount(canvas) {
     const flower = type.tints[tint];
     const specimen = { x, base, kind, age, scale, dim, lean, side, angle: lean / 117,
       matureHeight: desiredHeight ?? type.height * scale, phase: rnd() * 7,
-      flower, tint };
+      flower, tint, plantedAt: Date.now() };
     plants.push(specimen);
     return specimen;
   }
@@ -249,11 +335,11 @@ export async function mount(canvas) {
     [668, 582, 5, .83, .92, 159], [723, 565, 3, 1.05, 1, 274],
     [771, 578, 4, .58, .78, 140]
   ];
-  for (const [x, y, kind, scale, dim, h] of composition) plant(x, y, kind, 3, scale, dim, h);
+  for (const [x, y, kind, scale, dim, h] of composition) plant(x, y, kind, grown, scale, dim, h);
   function restorePlantings(records) {
     const restored = records.slice(-58).map(p => ({
       ...p, dim: 1, angle: p.lean / 117, flower: species[p.kind].tints[p.tint],
-      age: motion.matches ? 3 : clamp((Date.now() - p.plantedAt) / 1000, 0, 3)
+      age: motion.matches ? grown : clamp((Date.now() - p.plantedAt) / 1000, 0, grown)
     }));
     for (const old of newPlantings) plants.splice(plants.indexOf(old), 1);
     newPlantings.splice(0, newPlantings.length, ...restored);
@@ -292,10 +378,11 @@ export async function mount(canvas) {
         lightClock = Math.floor(t / 20);
         lighting = daylight();
       }
+      const now = Date.now();
       for (const p of plants) {
-        if (p.age === 3) continue;
-        p.age = motion.matches ? 3 : Math.min(3, p.age + dt);
-        if (p.age === 3) layersDirty = true;
+        if (p.age === grown) continue;
+        p.age = motion.matches ? grown : Math.min(grown, Math.max(p.age + dt, (now - p.plantedAt) / 1000));
+        if (p.age === grown) layersDirty = true;
       }
       if (layersDirty) {
         paintMaturePlants(plants, layers);
@@ -303,10 +390,18 @@ export async function mount(canvas) {
       }
       swayLayers(ctx, painted, t);
       for (const p of plants) {
-        if (p.age === 3) continue;
+        if (p.age === grown) continue;
         const spread = smooth(p.age / 1.3);
         ellipse(ctx, p.x + 12 * spread, p.base + 2, 18 * p.scale * spread, 4.7 * spread, '#3b3b2342', -.12);
-        renderPlant(ctx, p, t);
+        const layer = p.base < 546 ? 0 : p.base < 570 ? 1 : 2;
+        const rootY = 557 + layer * 9;
+        const sway = layerWind(layer,t);
+        ctx.save();
+        ctx.translate(0,rootY);
+        ctx.transform(1,0,-sway/315,1,0,0);
+        ctx.translate(0,-rootY);
+        renderPlant(ctx,p,0);
+        ctx.restore();
       }
       ctx.lineWidth = .61;
       for (const color of [0, 1]) {
@@ -357,7 +452,7 @@ export async function mount(canvas) {
           x = clamp(x + (next % 2 ? 31 : -31), 37, 764);
         }
       }
-      const specimen = plant(x, base, kind, motion.matches ? 3 : 0, scale, 1, h);
+      const specimen = plant(x, base, kind, motion.matches ? grown : 0, scale, 1, h);
       if (!journal.plant(specimen)) {
         plants.pop();
         canvas.parentElement.querySelector('[role=status]').textContent = 'This journal is full. You can export a copy.';
@@ -366,7 +461,7 @@ export async function mount(canvas) {
       if (newPlantings.length === 58) {
         const oldest = newPlantings.shift();
         plants.splice(plants.indexOf(oldest), 1);
-        if (oldest.age === 3) layersDirty = true;
+        if (oldest.age === grown) layersDirty = true;
       }
       newPlantings.push(specimen);
       if (motion.matches) layersDirty = true;

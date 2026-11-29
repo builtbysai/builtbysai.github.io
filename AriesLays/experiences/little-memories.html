@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="../images/marks/apple.png">
 <title>AriesLay's Website</title>
 <script src="../site-theme.js?v=living"></script>
-<link rel="stylesheet" href="style.css?v=audit">
+<link rel="stylesheet" href="style.css?v=coast">
 <link rel="stylesheet" href="../site-theme.css?v=audit">
 
 <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
@@ -86,16 +86,17 @@
       <figure>
         <div class="zip-window">
           <img src="../images/arieslays-zipline.jpg" alt="AriesLays ziplining above a coastal city, with rooftops and the ocean behind her.">
-          <canvas aria-label="Look across the original ziplining photograph. Drag or use the arrow keys to change your view." tabindex="0"></canvas>
+          <canvas aria-label="Look across the original ziplining photograph. Drag or use the arrow keys to pan. Home centers the view." tabindex="0"></canvas>
         </div>
-        <figcaption id="zip-caption">Above the coast <span>Drag to look around</span></figcaption>
+        <figcaption id="zip-caption">Ziplining above the coast <span aria-hidden="true">↔ Drag to look</span></figcaption>
       </figure>
       <form method="dialog">
+        <button class="zip-center" type="button" aria-label="Center the photograph">Center</button>
         <button type="submit" aria-label="Close the ziplining view">Close</button>
       </form>
     </div>
   </dialog>
 </main>
-<script type="module" src="memories.js?v=audit"></script>
+<script type="module" src="memories.js?v=coast"></script>
 </body>
 </html>

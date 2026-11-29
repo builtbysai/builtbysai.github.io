@@ -166,8 +166,8 @@ export function mountJournal(stage, updateGarden) {
     plant(specimen) {
       if (records.length >= maximum) return false;
       const id = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-      const { x, base, kind, scale, matureHeight, lean, phase, side, tint } = specimen;
-      save([...records, { id, x, base, kind, scale, matureHeight, lean, phase, side, tint, plantedAt: Date.now(), note: '' }]);
+      const { x, base, kind, scale, matureHeight, lean, phase, side, tint, plantedAt } = specimen;
+      save([...records, { id, x, base, kind, scale, matureHeight, lean, phase, side, tint, plantedAt, note: '' }]);
       discover(icons[kind]);
       return true;
     }

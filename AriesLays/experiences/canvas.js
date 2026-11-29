@@ -68,8 +68,8 @@ export function sprite(ctx, img, x, y, w, angle = 0, ratio = 1) {
   ctx.restore();
 }
 
-export function bindStage(canvas, { draw, activate, move, leave, resize, press, cancel }) {
-  const ctx = canvas.getContext('2d', { alpha: canvas.dataset.experience === 'pond' });
+export function bindStage(canvas, { draw, activate, move, leave, resize, press, cancel, transparent }) {
+  const ctx = canvas.getContext('2d', { alpha: transparent || canvas.dataset.experience === 'pond' });
   const stage = canvas.parentElement;
   let active = false;
   let request = 0;

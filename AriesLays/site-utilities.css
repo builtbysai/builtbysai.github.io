@@ -103,31 +103,40 @@ html.has-cursor .site-utilities :is(button, summary) * { cursor: pointer !import
   clip-path: inset(50%); white-space: nowrap;
 }
 
-.theme-butterfly {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 3px auto 1px;
-  overflow: visible;
+.site-utilities [data-released] .theme-trigger svg { opacity: 0; }
+.glasswing-flight {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden;
+  outline: none; touch-action: none; overscroll-behavior: contain;
 }
-.theme-art { pointer-events: none; }
-.wing-target { fill: transparent; cursor: pointer; }
-.wing-target:is(:hover,:focus-visible) {
-  outline: none;
-  stroke: var(--accent-color);
-  stroke-width: 1.35px;
-  stroke-dasharray: 2 2;
-  fill: color-mix(in oklch, var(--bg-color) 20%, transparent);
+.glasswing-flight::backdrop { background: color-mix(in oklch, var(--paper-soft) 47%, transparent); }
+.glasswing-flyer {
+  position: absolute; left: 0; top: 0; width: min(530px, 86vw, 118dvh); aspect-ratio: 3 / 2;
+  transform-origin: center; contain: layout style; pointer-events: none;
 }
-.surprise-target:is(:hover,:focus-visible) { fill: color-mix(in oklch, var(--bg-color) 15%, transparent); }
-.theme-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.theme-status {
-  background: color-mix(in oklch, var(--paper-soft) 73%, var(--bg-color));
-  border: 1px solid var(--glass-line, var(--border-color));
-  border-radius: 999px;
-  padding: 6px 9px;
-  font-size: 10px;
-  color: var(--muted);
+.glasswing-flyer svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.glasswing-left, .glasswing-right { transform-origin: 168px 124px; }
+.glasswing-left { transform: scaleX(var(--left-fold,1)); }
+.glasswing-right { transform: scaleX(var(--right-fold,1)); }
+.glasswing-flight[data-state="floating"] :is(.glasswing-left,.glasswing-right) {
+  animation: glasswing-hover 5.3s ease-in-out infinite;
+}
+.glasswing-flight[data-state="floating"] .glasswing-right { animation-delay: -.21s; }
+@keyframes glasswing-hover { 0%,100% { transform: scaleX(1); } 48% { transform: scaleX(.974) skewY(1deg); } }
+.glasswing-flight .wing-target { fill: transparent; pointer-events: none; }
+.glasswing-flight[data-state="floating"] .wing-target { pointer-events: all; cursor: pointer !important; }
+.glasswing-flight .wing-target:is([data-active],:focus-visible) {
+  outline: none; stroke: var(--accent-color); stroke-width: 1px;
+  fill: color-mix(in oklch, var(--bg-color) 16%, transparent);
+}
+.glasswing-original {
+  position: absolute; bottom: 14px; right: 14px; font: inherit;
+  background: var(--paper-soft); color: var(--ink); border: 1px solid var(--border-color);
+  padding: 8px 12px; border-radius: 6px;
+}
+.glasswing-original:not(:focus-visible) { width: 1px; height: 1px; padding: 0; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) {
+  .glasswing-flight[data-state="floating"] :is(.glasswing-left,.glasswing-right) { animation: none; }
 }
 .utility-link {
   background: none; border: 0; padding: 5px 1px;
@@ -232,9 +241,6 @@ html.has-cursor .site-utilities :is(button, summary) * { cursor: pointer !import
   }
   .utility-popover { width: min(340px, calc(100vw - 30px)); }
   .sound-panel { width: min(318px, calc(100vw - 30px)); }
-}
-@media (max-height: 430px) {
-  .theme-butterfly { width: min(236px, 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-show-splash] .site-splash { display: none; }

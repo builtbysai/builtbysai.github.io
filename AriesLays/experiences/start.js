@@ -1,9 +1,9 @@
 const canvas = document.querySelector('canvas[data-experience]');
 if (canvas) {
   const loaders = {
-    garden: () => import('./garden.js?v=living'),
+    garden: () => import('./garden.js?v=growth'),
     sanctuary: () => import('./sanctuary.js?v=audit'),
-    pond: () => import('./pond.js?v=audit'),
+    pond: () => import('./pond.js?v=macro'),
     bubbles: () => import('./bubbles.js?v=living'),
     hummingbird: () => import('./hummingbird.js?v=audit')
   };
