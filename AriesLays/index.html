@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="site-theme.js?v=audit"></script>
-<link rel="icon" href="data:,">
+<script src="site-theme.js?v=living"></script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="images/marks/butterfly.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/marks/apple.png">
 <link rel="stylesheet" href="site-fonts.css?v=glasswing">
 <title>AriesLay's Website</title>
 <meta property="og:title" content="AriesLay's Website">
@@ -312,7 +314,10 @@
 <link rel="stylesheet" href="site-theme.css?v=audit">
 <link rel="stylesheet" href="site-utilities.css?v=mobile-scroll">
 <script type="module" src="glasswing-theme-picker.js"></script>
-<script type="module" src="site-audio.js?v=glasswing"></script>
+<script type="module" src="site-audio.js?v=living"></script>
+<script type="module" src="site-world.js?v=living"></script>
+<script type="module" src="hero-butterfly.js?v=living"></script>
+<link rel="stylesheet" href="site-living.css?v=living">
 <script type="module" src="experiences/portrait.js"></script>
 </head>
 <body class="site-page">
@@ -415,6 +420,9 @@
           <input id="ambience-level" data-level="ambience" type="range" min="0" max="100" value="30" aria-label="Ambient volume">
           <button type="button" data-toggle="ambience" aria-label="Ambient playback" aria-pressed="false">Off</button>
         </div>
+        <label class="soundscape-choice">Soundscape
+          <select><option value="follow">Follow the scenery</option><option value="garden">Garden air</option><option value="night">Night air</option><option value="water">Pond water</option><option value="rain">Rain at the window</option></select>
+        </label>
         <p class="sound-message" role="status"></p>
       </div>
     </div>
@@ -431,6 +439,9 @@
     <p class="caption">Lover of butterflies and cute things.</p>
     <div class="hero-dots" aria-hidden="true"><i style="background:#e75480"></i><i style="background:#f2b234"></i><i style="background:#f7a8c4"></i><i style="background:#9b7ed9"></i></div>
   </div>
+  <canvas class="hero-visitor" aria-hidden="true" hidden></canvas>
+  <button class="hero-visitor-note" type="button" aria-label="Read the little butterfly’s note" aria-expanded="false" hidden>✦</button>
+  <p class="hero-note" hidden>Even the smallest wings can carry you somewhere lovely.</p>
 </header>
 
 <section id="work">
@@ -511,28 +522,28 @@
     <div class="exp-grid" id="expGrid">
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/butterfly-sanctuary.html?embed&amp;v=audit" title="Butterfly Sanctuary" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/butterfly-sanctuary.html?embed&amp;v=living" title="Butterfly Sanctuary" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/butterfly-sanctuary.html">Butterfly Sanctuary</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/a-little-letter.html?embed&amp;v=audit" title="A Little Letter" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/a-little-letter.html?embed&amp;v=living" title="A Little Letter" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/a-little-letter.html">A Little Letter</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/bubble-daydream.html?embed&amp;v=audit" title="Bubble Daydream" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/bubble-daydream.html?embed&amp;v=living" title="Bubble Daydream" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/bubble-daydream.html">Bubble Daydream</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/grow-a-garden.html?embed&amp;v=audit" title="Grow a Garden" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/grow-a-garden.html?embed&amp;v=living" title="Grow a Garden" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/grow-a-garden.html">Grow a Garden</a></h3>
       </article>
@@ -568,6 +579,20 @@
           <iframe class="experience-frame" src="experiments/interactive-portrait.html?v=audit" title="Interactive particle portrait. Move your mouse or drag your finger." loading="lazy"></iframe>
         </div>
         <h3>Made of little things</h3>
+      </article>
+
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/written-in-the-stars.html?embed&amp;v=living" title="Written in the Stars" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/written-in-the-stars.html">Written in the Stars</a></h3>
+      </article>
+
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/music-box.html?embed&amp;v=living" title="A Digital Music Box" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/music-box.html">A Digital Music Box</a></h3>
       </article>
 
       <article class="exp-item exp-finale">

@@ -1,4 +1,6 @@
 import { bindStage, clamp, ellipse, grain, height, image, mix, motion, radial, seeded, smooth, sprite, surface, width } from './canvas.js?v=audit';
+import { mountJournal } from './garden-journal.js?v=living';
+import { drawButterfly } from './butterfly-flight.js?v=living';
 
 const species = [
   { name: 'tulip', size: 88, height: 230, leaf: 97, bend: .21, narrow: .23 },
@@ -219,7 +221,7 @@ export async function mount(canvas) {
     });
   }));
   const plate = background(await image('garden-meadow.webp'));
-  const rnd = seeded(1278);
+  let rnd = seeded(1278);
   const plants = [];
   const newPlantings = [];
   const layers = Array.from({ length: 3 }, () => surface(width, height - matureTop));
@@ -230,10 +232,11 @@ export async function mount(canvas) {
     const type = species[kind];
     const side = rnd() > .5 ? 1 : 0;
     const lean = (side ? 1 : -1) * (13 + 40 * rnd()) * type.bend * 3;
-    const flower = type.tints[Math.floor(rnd() * type.tints.length)];
+    const tint = Math.floor(rnd() * type.tints.length);
+    const flower = type.tints[tint];
     const specimen = { x, base, kind, age, scale, dim, lean, side, angle: lean / 117,
       matureHeight: desiredHeight ?? type.height * scale, phase: rnd() * 7,
-      flower };
+      flower, tint };
     plants.push(specimen);
     return specimen;
   }
@@ -247,7 +250,31 @@ export async function mount(canvas) {
     [771, 578, 4, .58, .78, 140]
   ];
   for (const [x, y, kind, scale, dim, h] of composition) plant(x, y, kind, 3, scale, dim, h);
-  plants.sort((a, b) => a.base - b.base);
+  function restorePlantings(records) {
+    const restored = records.slice(-58).map(p => ({
+      ...p, dim: 1, angle: p.lean / 117, flower: species[p.kind].tints[p.tint],
+      age: motion.matches ? 3 : clamp((Date.now() - p.plantedAt) / 1000, 0, 3)
+    }));
+    for (const old of newPlantings) plants.splice(plants.indexOf(old), 1);
+    newPlantings.splice(0, newPlantings.length, ...restored);
+    plants.push(...restored);
+    plants.sort((a, b) => a.base - b.base);
+    next = records.length;
+    layersDirty = true;
+  }
+  const journal = mountJournal(canvas.parentElement, restorePlantings);
+  restorePlantings(journal.records);
+  let visitor;
+  let nextVisit = 25 + Math.random() * 26;
+  if (!motion.matches) image('glasswing.webp').then(img => { visitor = { img, size: 48, body: .501 }; }).catch(() => {});
+  function daylight() {
+    const now = new Date();
+    const hour = now.getHours() + now.getMinutes() / 60;
+    return { warm: Math.max(Math.exp(-((hour - 18) ** 2) / 7), Math.exp(-((hour - 7) ** 2) / 5)),
+      shade: 1 - smooth((hour - 4) / 5) * smooth((22 - hour) / 5) };
+  }
+  let lighting = daylight();
+  let lightClock = -1;
   const seeds = seeded(961);
   const grasses = Array.from({ length: 45 }, () => {
     const x = seeds() * width;
@@ -261,6 +288,10 @@ export async function mount(canvas) {
   bindStage(canvas, {
     draw(ctx, dt, t) {
       ctx.drawImage(plate, 0, 0);
+      if (Math.floor(t / 20) !== lightClock) {
+        lightClock = Math.floor(t / 20);
+        lighting = daylight();
+      }
       for (const p of plants) {
         if (p.age === 3) continue;
         p.age = motion.matches ? 3 : Math.min(3, p.age + dt);
@@ -297,9 +328,26 @@ export async function mount(canvas) {
         const y = mote.y + Math.sin(t * .39 + mote.phase) * 13;
         ellipse(ctx, x, y, mote.radius, mote.radius * .69, `rgba(255,247,213,${glint})`);
       }
+      if (lighting.warm > .025) {
+        ctx.fillStyle = `rgba(196,112,64,${lighting.warm * .12})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+      if (lighting.shade > .025) {
+        ctx.fillStyle = `rgba(40,45,79,${lighting.shade * .21})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+      if (visitor && !motion.matches && t >= nextVisit) {
+        const travel = (t - nextVisit) / 9;
+        if (travel > 1) nextVisit = t + 45 + Math.random() * 70;
+        else drawButterfly(ctx, { species: visitor, x: -44 + travel * 888,
+          y: 243 + Math.sin(travel * 7) * 91, vx: 98, vy: 14, phase: t * 37,
+          rest: 0, glide: (1 + Math.sin(t * 2.8)) * .28, turn: Math.sin(t * 3) * .27,
+          altitude: .2, seed: 4, perchAngle: 0 }, t);
+      }
     },
     activate(p, _, event) {
       const kind = next++ % species.length;
+      rnd = seeded((1278 + next * 12816671) >>> 0);
       let x = clamp(event.detail ? p.x : 125 + (next * 109) % 545, 37, 764);
       const base = clamp(p.y + 205, 470, 590);
       const scale = .78 + rnd() * .28;
@@ -309,12 +357,18 @@ export async function mount(canvas) {
           x = clamp(x + (next % 2 ? 31 : -31), 37, 764);
         }
       }
-      if (plants.length === 36) {
+      const specimen = plant(x, base, kind, motion.matches ? 3 : 0, scale, 1, h);
+      if (!journal.plant(specimen)) {
+        plants.pop();
+        canvas.parentElement.querySelector('[role=status]').textContent = 'This journal is full. You can export a copy.';
+        return;
+      }
+      if (newPlantings.length === 58) {
         const oldest = newPlantings.shift();
         plants.splice(plants.indexOf(oldest), 1);
         if (oldest.age === 3) layersDirty = true;
       }
-      newPlantings.push(plant(x, base, kind, motion.matches ? 3 : 0, scale, 1, h));
+      newPlantings.push(specimen);
       if (motion.matches) layersDirty = true;
       plants.sort((a, b) => a.base - b.base);
     }

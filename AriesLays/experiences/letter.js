@@ -1,3 +1,4 @@
+import { discover } from './world-state.js?v=living';
 const stage = document.querySelector('.letter');
 const action = document.querySelector('.letter-action');
 const message = document.querySelector('.letter-sheet');
@@ -55,6 +56,7 @@ action.addEventListener('click', () => {
   state = (state + 1) % states.length;
   if (state === 1) nextLetter();
   if (state === 2) {
+    discover('rose');
     lastRead = letter;
     try { localStorage.setItem(key, String(letter)); } catch { /* Keep the in-memory deck. */ }
   }

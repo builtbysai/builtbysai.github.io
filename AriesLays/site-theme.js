@@ -72,6 +72,7 @@
     if (event.key === hueKey || event.key === legacyKey || event.key === null) {
       restore();
       window.dispatchEvent(new Event('arieslays-theme-lock'));
+      window.dispatchEvent(new Event('arieslays-world-mood'));
     }
   });
 
@@ -98,6 +99,7 @@
       locked = { name: 'glasswing', hue: wrapHue(hue) };
       try { localStorage.setItem(hueKey, String(locked.hue)); } catch { /* Keep the palette for this visit. */ }
       apply(locked);
+      window.dispatchEvent(new Event('arieslays-world-mood'));
     },
     reset() {
       locked = original;
@@ -106,6 +108,7 @@
         localStorage.removeItem(hueKey);
       } catch { /* Keep the original palette for this visit. */ }
       apply(locked);
+      window.dispatchEvent(new Event('arieslays-world-mood'));
     }
   };
 })();

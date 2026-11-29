@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-world-icon="tulip">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../images/marks/butterfly.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/marks/apple.png">
 <title>AriesLay's Website</title>
-<script src="../site-theme.js?v=audit"></script>
+<link rel="stylesheet" href="living.css?v=living">
+<script type="module" src="../site-world.js?v=living"></script>
+<script src="../site-theme.js?v=living"></script>
 <link rel="stylesheet" href="style.css?v=audit">
 <link rel="stylesheet" href="../site-theme.css?v=audit">
 
@@ -23,10 +27,34 @@
   <div class="stage garden">
 
     <canvas data-experience="garden" tabindex="0" role="button" aria-label="Plant a flower"></canvas>
+    <button class="journal-open world-pill" type="button" aria-expanded="false" aria-controls="garden-journal" disabled>Garden journal</button>
+    <dialog class="journal" id="garden-journal" aria-labelledby="journal-title">
+      <header><button class="journal-close" type="button" aria-label="Close the garden journal" autofocus>×</button></header>
+      <div class="journal-book">
+        <figure>
+          <svg class="journal-stem" viewBox="0 0 130 175" aria-hidden="true">
+            <path d="M72 171C64 143 70 108 62 84S63 42 61 19" fill="none" stroke="#776747" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M66 120C58 113 47 122 32 106c16-2 27 1 34 14ZM67 134c7-8 20-6 32-22-15-1-25 10-32 22ZM62 85c-6-6-17-6-24-20 12 1 21 11 24 20Z" fill="#7b7d4f" stroke="#5d6841" stroke-width=".75"/>
+            <path d="M65 119 37 108m31 24 25-16M61 84 43 69" fill="none" stroke="#c7b681" stroke-width=".65"/>
+          </svg>
+          <img alt="" width="390" height="390"><button type="button" class="journal-leaf" hidden aria-label="Lift the pressed flower" aria-expanded="false">✿</button></figure>
+        <div class="journal-page">
+          <time></time><h2 id="journal-title"></h2><i class="journal-latin"></i><p class="journal-detail"></p>
+          <textarea rows="2" maxlength="240" aria-label="Personal note" placeholder="A note in the margin"></textarea>
+          <p class="journal-secret" hidden>A little proof that something lovely can grow while no one’s watching.</p>
+        </div>
+      </div>
+      <footer>
+        <button type="button" class="journal-back" aria-label="Previous specimen">←</button>
+        <details class="journal-file"><summary>Keep a copy</summary><button class="journal-export" type="button">Export garden</button><label>Import garden<input type="file" accept="application/json,.json"></label></details>
+        <button type="button" class="journal-next" aria-label="Next specimen">→</button>
+      </footer>
+      <p class="journal-status world-sr" role="status"></p>
+    </dialog>
 
   </div>
   <p class="instructions">Plant in the open spaces to grow tulips, roses, orchids and more.</p>
 </main>
-<script type="module" src="start.js?v=audit"></script>
+<script type="module" src="start.js?v=living"></script>
 </body>
 </html>

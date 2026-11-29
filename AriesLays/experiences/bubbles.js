@@ -56,79 +56,9 @@ function filmTexture(seed) {
   return ctx.canvas;
 }
 
-function soundPlayer() {
-  let audio, output, noise, lastPop = -1;
-  const preferences = 'arieslays-sound-v1';
-  function getMasterMute(value) {
-    try { return JSON.parse(value)?.muted === true; } catch { return false; }
-  }
-  let muted = false;
-  try {
-    muted = getMasterMute(localStorage.getItem(preferences));
-    if (window.parent !== window) muted = window.parent.arieslaysMixerMuted ?? muted;
-  } catch { /* Play is still available when storage is disabled. */ }
-  function setMute(value) {
-    muted = value;
-    if (output) output.gain.setTargetAtTime(muted ? 0 : 1, audio.currentTime, .012);
-  }
-  window.addEventListener('storage', event => {
-    if (event.key === preferences || event.key === null) setMute(getMasterMute(event.newValue));
-  });
-  window.addEventListener('message', event => {
-    if (event.origin === location.origin && event.source === window.parent && event.data?.type === 'arieslays-master-mute') {
-      setMute(event.data.muted === true);
-    }
-  });
-  function masterMuted() {
-    try {
-      if (window.parent !== window && typeof window.parent.arieslaysMixerMuted === 'boolean') {
-        return window.parent.arieslaysMixerMuted;
-      }
-      return getMasterMute(localStorage.getItem(preferences));
-    } catch { return muted; }
-  }
-  return radius => {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio || masterMuted()) return;
-    try {
-      if (!audio) {
-        audio = new Audio();
-        output = audio.createGain();
-        output.connect(audio.destination);
-      }
-      if (!noise) {
-        noise = audio.createBuffer(1, Math.round(audio.sampleRate * .085), audio.sampleRate);
-        const samples = noise.getChannelData(0);
-        for (let i = 0; i < samples.length; i++) samples[i] = random(-1, 1);
-      }
-      audio.resume().catch(() => {});
-      const t = audio.currentTime;
-      if (t - lastPop < .067) return;
-      lastPop = t;
-      if (window.parent !== window) window.parent.postMessage({ type: 'arieslays-bubble-pop' }, location.origin);
-      const thud = audio.createOscillator();
-      const thudGain = audio.createGain();
-      thud.frequency.setValueAtTime(720 - radius * 4, t);
-      thud.frequency.exponentialRampToValueAtTime(93, t + .07);
-      thudGain.gain.setValueAtTime(.0001, t);
-      thudGain.gain.exponentialRampToValueAtTime(.14, t + .006);
-      thudGain.gain.exponentialRampToValueAtTime(.0001, t + .102);
-      thud.connect(thudGain).connect(output);
-      thud.start(t);
-      thud.stop(t + .11);
-      const snap = audio.createBufferSource();
-      const band = audio.createBiquadFilter();
-      const level = audio.createGain();
-      snap.buffer = noise;
-      band.type = 'bandpass';
-      band.frequency.value = 1450 + radius * 14;
-      band.Q.value = .9;
-      level.gain.setValueAtTime(.15, t);
-      level.gain.exponentialRampToValueAtTime(.0001, t + .061);
-      snap.connect(band).connect(level).connect(output);
-      snap.start(t);
-    } catch { /* Audio remains optional on browsers without an available output. */ }
-  };
+function playPop(radius) {
+  try { (window.parent.arieslaysAudio || window.arieslaysAudio)?.pop(radius); }
+  catch { window.arieslaysAudio?.pop(radius); }
 }
 
 export function mount(canvas) {
@@ -141,7 +71,6 @@ export function mount(canvas) {
     drift: random(-13, 13), seed: random(0, 20), turn: random(-.6, .6), film: Math.floor(random(0, films.length))
   });
   const bubbles = positions.map(([x, y, radius]) => makeBubble(x, y, radius));
-  const play = soundPlayer();
   const counter = document.querySelector('#bubble-count');
   const toggle = document.querySelector('#bubble-sound');
   let sound = false;
@@ -162,13 +91,13 @@ export function mount(canvas) {
     }
     bubbles[index] = makeBubble(motion.matches ? b.x : random(50, 750), motion.matches ? b.y : height + 83);
     counter.textContent = `${++pops} popped`;
-    if (sound) play(b.radius);
+    if (sound) playPop(b.radius);
   }
   toggle.addEventListener('click', () => {
     sound = !sound;
     toggle.textContent = sound ? 'Sound on' : 'Sound off';
     toggle.setAttribute('aria-pressed', String(sound));
-    if (sound) play(40);
+    if (sound) playPop(40);
   });
 
   function soap(ctx, bubble, t) {

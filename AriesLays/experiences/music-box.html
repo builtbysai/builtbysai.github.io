@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AriesLay's Website</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../images/marks/apple.png">
+<link rel="icon" href="../images/marks/butterfly.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=audit">
+<link rel="stylesheet" href="../site-theme.css?v=audit">
+<link rel="stylesheet" href="living.css?v=living">
+<script src="../site-theme.js?v=living"></script>
+<script type="module" src="../site-world.js?v=living"></script>
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
+</head>
+<body>
+<header class="masthead"><nav aria-label="AriesLays"><a class="wordmark" href="../" aria-label="AriesLays home">A<span>.</span></a><a class="all-link" href="./">All experiences</a></nav></header>
+<main class="preview">
+  <h1>A Digital Music Box</h1>
+  <div class="stage music-box">
+    <picture class="box-closed" aria-hidden="true"><img src="assets/music-box-closed.webp" width="1200" height="900" alt=""></picture>
+    <picture class="box-opened" aria-hidden="true"><img data-src="assets/music-box-open.webp" width="1200" height="900" alt=""></picture>
+    <picture class="box-raised-lid" aria-hidden="true"><img data-src="assets/music-box-open.webp" width="1200" height="900" alt=""></picture>
+    <canvas aria-hidden="true"></canvas>
+    <button class="box-lid-hit" type="button" aria-label="Open the music box" aria-expanded="false" aria-controls="box-playback"></button>
+    <div class="box-invitation" aria-hidden="true">Open the music box</div>
+    <div id="box-playback" class="box-tools" hidden>
+      <button class="box-wind" type="button" aria-label="Wind the spring. Drag to turn or press to wind." title="Drag to wind">
+        <span class="wind-key" aria-hidden="true"></span><span>Wind</span>
+      </button>
+      <button class="box-play" type="button" disabled>Play</button>
+      <button class="box-lid" type="button">Close</button>
+    </div>
+    <div class="box-charge" aria-hidden="true" hidden></div>
+    <p class="world-sr" role="status"></p>
+  </div>
+</main>
+<script type="module" src="music-box.js?v=living"></script>
+</body>
+</html>

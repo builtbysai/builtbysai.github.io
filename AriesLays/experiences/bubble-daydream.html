@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../images/marks/butterfly.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/marks/apple.png">
 <title>AriesLay's Website</title>
-<script src="../site-theme.js?v=audit"></script>
+<script src="../site-theme.js?v=living"></script>
 <link rel="stylesheet" href="style.css?v=audit">
 <link rel="stylesheet" href="../site-theme.css?v=audit">
 
@@ -30,6 +32,7 @@
   </div>
   <p class="instructions">Tap a bubble to pop it.</p>
 </main>
-<script type="module" src="start.js?v=audit"></script>
+<script type="module">if (window.parent === window) import("../site-audio.js?v=living");</script>
+<script type="module" src="start.js?v=living"></script>
 </body>
 </html>
