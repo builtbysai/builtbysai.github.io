@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AriesLays — butterflies &amp; blooms</title>
 <meta name="description" content="AriesLays loves butterflies and cute things. Beautiful flowers, beautiful everything cute and pink.">
-<!-- arieslays-v5 -->
+<!-- arieslays-v6 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -167,6 +167,8 @@
     position:absolute;inset:0;margin:auto;
     max-width:86%;max-height:94%;object-fit:contain;
   }
+  /* a full photograph fills its field edge to edge */
+  .work-art img.work-photo{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
   .work-caption{margin-top:26px}
   .work-caption h3{
     font-family:"Petrona",Georgia,serif;font-weight:400;
@@ -207,6 +209,8 @@
     letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
   }
   .exp-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  /* a transparent cut-out shows whole, on the soft paper behind it */
+  .exp-photo.exp-cutout{object-fit:contain}
   .exp-art .count{
     position:absolute;right:16px;top:14px;z-index:3;
     font-family:"Courier Prime",ui-monospace,monospace;font-size:11px;
@@ -451,42 +455,42 @@
 
     <article class="work-item">
       <div class="work-art" data-pill="view project" style="background:#f6e7d8">
-        <img src="images/flowers-combo.png" alt="A bouquet of pink tulips, sunflowers, pink roses and white orchids">
+        <img src="images/arieslays-glasswing.png" alt="A pink glasswing butterfly with its wings spread">
       </div>
       <div class="work-caption">
-        <h3><em>your project here</em> &mdash; a title, one line about it, and a photo when you&rsquo;re ready.</h3>
+        <h3><em>Glasswing</em> &mdash; a pink glasswing butterfly, wings spread.</h3>
         <div class="work-tags">
-          <span>Your project</span>
-          <span>Photo &mdash; waiting</span>
-          <span>Slot 1</span>
+          <span>Butterfly</span>
+          <span>Pink glasswing</span>
+          <span>Photograph</span>
         </div>
       </div>
     </article>
 
     <article class="work-item">
-      <div class="work-art" data-pill="view project" style="background:#fbe9ee">
-        <img src="images/butterfly-pink.png" alt="A pink butterfly with its wings spread">
+      <div class="work-art" data-pill="view project" style="background:#e6e0d2">
+        <img class="work-photo" src="images/arieslays-tulip-field.jpg" alt="A field of pink tulips in the morning mist">
       </div>
       <div class="work-caption">
-        <h3><em>your project here</em> &mdash; a title, one line about it, and a photo when you&rsquo;re ready.</h3>
+        <h3><em>Tulip field</em> &mdash; pink tulips in the morning mist.</h3>
         <div class="work-tags">
-          <span>Your project</span>
-          <span>Photo &mdash; waiting</span>
-          <span>Slot 2</span>
+          <span>Tulips</span>
+          <span>Morning mist</span>
+          <span>Photograph</span>
         </div>
       </div>
     </article>
 
     <article class="work-item">
       <div class="work-art" data-pill="view project" style="background:#f8e7bd">
-        <img src="images/sunflower-tulips.png" alt="A golden sunflower with pink tulips">
+        <img src="images/arieslays-orchid.png" alt="A pink orchid in full bloom">
       </div>
       <div class="work-caption">
-        <h3><em>your project here</em> &mdash; a title, one line about it, and a photo when you&rsquo;re ready.</h3>
+        <h3><em>Orchid</em> &mdash; a pink orchid, in full bloom.</h3>
         <div class="work-tags">
-          <span>Your project</span>
-          <span>Photo &mdash; waiting</span>
-          <span>Slot 3</span>
+          <span>Orchid</span>
+          <span>Pink</span>
+          <span>Photograph</span>
         </div>
       </div>
     </article>
@@ -540,6 +544,13 @@
             <span class="micro">Move your cursor</span>
           </div>
           <h3>Catch me if you can</h3>
+        </article>
+
+        <article class="exp-item">
+          <div class="exp-art" data-pill="view post">
+            <img class="exp-photo exp-cutout" src="images/arieslays-hummingbird.png" alt="A hummingbird hovering beside a pink cherry blossom branch">
+          </div>
+          <h3>Hummingbird</h3>
         </article>
       </div>
 
