@@ -2,7 +2,7 @@ import { clamp, motion, TAU } from './canvas.js?v=audit';
 import { renderBrassButterfly } from './brass-butterfly.js?v=living';
 import { discover, readWorld, writeWorld } from './world-state.js?v=living';
 
-if (window.parent === window) await import('../site-audio.js?v=living');
+if (window.parent === window) await import('../site-audio.js?v=sync');
 const audio = () => {
   try { return window.parent.arieslaysAudio || window.arieslaysAudio; }
   catch { return window.arieslaysAudio; }
@@ -37,9 +37,8 @@ const tune = [
   [71,.75],[74,.68],[79,.86],[83,1.05],[84,.72],[79,.78],[76,.76],[72,2.15]
 ];
 let active = false, open = false, playing = false, spring = 0, angle = -.31;
-let nextNote = 0, nextBeat = 0, request = 0, startRequest = 0, lastTime = 0, gesture;
+let nextNote = 0, nextBeat = 0, request = 0, lastTime = 0, gesture;
 let keyTurn = 0, skipClick = false, releaseClick, secret = 0;
-const played = () => playing || Boolean(startRequest);
 
 function moveHit(button,p) {
   button.style.left=p[0]*100+'%';
@@ -114,14 +113,14 @@ function size() {
 }
 new ResizeObserver(size).observe(stage);
 function sync() {
-  play.textContent = played() ? 'Pause' : 'Play';
-  play.disabled = spring <= .015 && !played();
+  play.textContent = playing ? 'Pause' : 'Play';
+  play.disabled = spring <= .015 && !playing;
   charge.style.setProperty('--wound', spring * 100 + '%');
 }
 function stop(text) {
-  if (played()) audio()?.closeBox(token);
+  const wasPlaying = playing;
   playing = false;
-  startRequest = 0;
+  if (wasPlaying) audio()?.closeBox(token);
   cancelAnimationFrame(request);
   request = 0;
   lastTime = 0;
@@ -298,20 +297,24 @@ function frame(now) {
   }
   request = requestAnimationFrame(frame);
 }
-play.addEventListener('click', async () => {
-  if (played()) { stop('Music paused.'); return; }
-  if (!open || !active || spring <= .015) return;
-  const mixer = audio();
-  const stamp = performance.now();
-  startRequest = stamp;
-  sync();
-  const available = await mixer?.openBox(token);
-  if (startRequest !== stamp) return;
-  startRequest = 0;
-  if (!open || !active || document.hidden) { mixer?.closeBox(token); sync(); return; }
-  if (!available) mixer?.closeBox(token);
+let unsubscribe;
+let boxAudible = false;
+function reflectSound(state) {
+  boxAudible = state.boxAudible;
+  if (playing) status.textContent = boxAudible ? 'The music box is playing.' : 'The butterfly is turning quietly.';
+}
+function watchSound() {
+  unsubscribe ??= audio()?.subscribe(reflectSound);
+}
+watchSound();
+window.addEventListener('pageshow', watchSound);
+play.addEventListener('click', () => {
+  if (playing) { stop('Music paused.'); return; }
+  if (!open || !active || document.hidden || spring <= .015) return;
+  watchSound();
   playing = true;
-  status.textContent = available && !mixer.silent ? 'The music box is playing.' : 'The butterfly is turning quietly.';
+  audio()?.openBox(token);
+  reflectSound({ boxAudible });
   discover('butterfly');
   request = requestAnimationFrame(frame);
   sync();
@@ -325,6 +328,10 @@ new IntersectionObserver(([entry]) => {
   } else stop();
 }, { threshold: .12 }).observe(stage);
 motion.addEventListener('change',paint);
-window.addEventListener('pagehide', () => stop());
+window.addEventListener('pagehide', () => {
+  stop();
+  unsubscribe?.();
+  unsubscribe = null;
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 sync();

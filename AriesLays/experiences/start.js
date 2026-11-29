@@ -4,7 +4,7 @@ if (canvas) {
     garden: () => import('./garden.js?v=growth'),
     sanctuary: () => import('./sanctuary.js?v=audit'),
     pond: () => import('./pond.js?v=macro'),
-    bubbles: () => import('./bubbles.js?v=living'),
+    bubbles: () => import('./bubbles.js?v=sync'),
     hummingbird: () => import('./hummingbird.js?v=audit')
   };
   const observer = new IntersectionObserver(async ([entry]) => {

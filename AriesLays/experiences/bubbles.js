@@ -56,12 +56,10 @@ function filmTexture(seed) {
   return ctx.canvas;
 }
 
-function playPop(radius) {
-  try { (window.parent.arieslaysAudio || window.arieslaysAudio)?.pop(radius); }
-  catch { window.arieslaysAudio?.pop(radius); }
-}
-
-export function mount(canvas) {
+export async function mount(canvas) {
+  if (window.parent === window) await import('../site-audio.js?v=sync');
+  let mixer = window.arieslaysAudio;
+  try { mixer = window.parent.arieslaysAudio || mixer; } catch { /* Use the local mixer. */ }
   const plate = backdrop();
   const films = Array.from({ length: 9 }, (_, i) => filmTexture(i / 9));
   const positions = [[102,272,43],[172,421,63],[275,145,40],[385,305,75],[484,164,50],[586,382,82],
@@ -91,13 +89,30 @@ export function mount(canvas) {
     }
     bubbles[index] = makeBubble(motion.matches ? b.x : random(50, 750), motion.matches ? b.y : height + 83);
     counter.textContent = `${++pops} popped`;
-    if (sound) playPop(b.radius);
+    if (sound) mixer?.pop(b.radius);
   }
+  let masterMuted = false;
+  let unsubscribe;
+  function updateSound() {
+    toggle.textContent = sound ? masterMuted ? 'Muted' : 'Sound on' : 'Sound off';
+    toggle.setAttribute('aria-pressed', String(sound));
+  }
+  function watchSound() {
+    unsubscribe ??= mixer?.subscribe(state => {
+      masterMuted = state.muted;
+      updateSound();
+    });
+  }
+  watchSound();
+  window.addEventListener('pageshow', watchSound);
+  window.addEventListener('pagehide', () => {
+    unsubscribe?.();
+    unsubscribe = null;
+  });
   toggle.addEventListener('click', () => {
     sound = !sound;
-    toggle.textContent = sound ? 'Sound on' : 'Sound off';
-    toggle.setAttribute('aria-pressed', String(sound));
-    if (sound) playPop(40);
+    updateSound();
+    if (sound) mixer?.pop(40);
   });
 
   function soap(ctx, bubble, t) {

@@ -194,6 +194,7 @@ html.has-cursor .site-utilities :is(button, summary) * { cursor: pointer !import
   cursor: pointer;
   transition: background .2s var(--spring), transform .2s var(--spring);
 }
+.sound-panel [data-toggle] { min-width: 70px; }
 .sound-panel :is(.master-mute,[data-toggle]):active { transform: scale(.96); }
 .sound-panel :is(.master-mute,[data-toggle]):hover { background: var(--bg-color); }
 .sound-panel :is(.master-mute,[data-toggle])[aria-pressed="true"] { border-color: var(--accent-color); }
