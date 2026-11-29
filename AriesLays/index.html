@@ -216,6 +216,9 @@
   .exp-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   /* a transparent cut-out shows whole, on the soft paper behind it */
   .exp-photo.exp-cutout{object-fit:contain}
+  /* snow toy: the tap area fills the art box, flakes fall over the photo */
+  .snow-toy{position:absolute;inset:0;cursor:pointer}
+  .snow-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
   .exp-art .count{
     position:absolute;right:16px;top:14px;z-index:3;
     font-family:"Courier Prime",ui-monospace,monospace;font-size:11px;
@@ -517,7 +520,7 @@
         </article>
 
         <article class="exp-item">
-          <div class="exp-art" style="background:#222">
+          <div class="exp-art" style="background:#F5F1EB">
             <iframe src="experiments/interactive-portrait.html" title="Interactive particle portrait. Move your mouse or drag your finger." loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>
           </div>
           <h3>Made of little things</h3>
@@ -581,10 +584,14 @@
 
         <article class="exp-item">
           <div class="exp-art" data-pill="view post">
-            <img class="exp-photo" src="images/snowplows-blizzard.png" alt="Snowplows clearing a road in a blizzard">
+            <div class="snow-toy" id="snowToy" role="button" tabindex="0" aria-label="The blizzard drive. Activate to make it snow.">
+              <img class="exp-photo" src="images/snowplows-blizzard.png" alt="Snowplows clearing a road in a blizzard">
+              <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+              <span class="micro">Tap to make it snow</span>
+            </div>
           </div>
-          <h3>Snowplows</h3>
-          <p class="exp-note">Snowplows clearing a road in a blizzard.</p>
+          <h3>The blizzard drive</h3>
+          <p class="exp-note">The day we drove around the snow trucks in a blizzard.</p>
         </article>
       </div>
     </div>
@@ -788,6 +795,60 @@
     var rect = chaseField.getBoundingClientRect();
     moveRunner(e.clientX - rect.left, e.clientY - rect.top);
   });
+
+  /* ---- the blizzard drive: tap to make it snow ---- */
+  var snowToy = document.getElementById("snowToy");
+  var snowCanvas = document.getElementById("snowCanvas");
+  var snowCtx = snowCanvas.getContext("2d");
+  var flakes = [];
+  function sizeSnow(){
+    snowCanvas.width = snowToy.clientWidth;
+    snowCanvas.height = snowToy.clientHeight;
+  }
+  function makeFlake(x, y, big){
+    return { x: x, y: y,
+      r: big ? 2.5 + Math.random() * 3 : 1 + Math.random() * 2,
+      vy: 0.6 + Math.random() * 1.4, vx: (Math.random() - 0.5) * 0.6,
+      a: 0.5 + Math.random() * 0.5, drift: Math.random() * 6.28 };
+  }
+  function snowBurst(x, y){
+    for (var i = 0; i < 46; i++) {
+      flakes.push(makeFlake(x + (Math.random() - 0.5) * 90, y + (Math.random() - 0.5) * 40, true));
+    }
+  }
+  function snowTick(){
+    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    for (var i = flakes.length - 1; i >= 0; i--) {
+      var f = flakes[i];
+      f.y += f.vy; f.x += f.vx + Math.sin(f.drift += 0.01) * 0.3;
+      if (f.y > snowCanvas.height + 6) { flakes.splice(i, 1); continue; }
+      snowCtx.beginPath();
+      snowCtx.arc(f.x, f.y, f.r, 0, 6.283);
+      snowCtx.fillStyle = "rgba(255,255,255," + f.a + ")";
+      snowCtx.fill();
+    }
+    if (flakes.length < 12) flakes.push(makeFlake(Math.random() * snowCanvas.width, -6));
+    requestAnimationFrame(snowTick);
+  }
+  if (!reduceMotion) {
+    sizeSnow();
+    window.addEventListener("resize", sizeSnow);
+    for (var s = 0; s < 12; s++) {
+      flakes.push(makeFlake(Math.random() * snowToy.clientWidth, Math.random() * snowToy.clientHeight));
+    }
+    snowToy.addEventListener("click", function(e){
+      var rect = snowToy.getBoundingClientRect();
+      snowBurst(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    snowToy.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        var rect = snowToy.getBoundingClientRect();
+        snowBurst(rect.width * (0.3 + Math.random() * 0.4), rect.height * 0.5);
+      }
+    });
+    snowTick();
+  }
 })();
 </script>
 </body>
