@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowplows, five ways — AriesLays preview</title>
+<!-- snowplows-cute -->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#F5F1EB;color:#282522;font-family:Georgia,'Times New Roman',serif}
+  .wrap{max-width:860px;margin:0 auto;padding:64px 20px 96px}
+  .micro{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(40,37,34,.55)}
+  h1{font-size:52px;line-height:1.05;font-weight:400;text-align:center;margin:18px 0 12px}
+  .lede{text-align:center;font-size:17px;line-height:1.6;color:rgba(40,37,34,.75);max-width:520px;margin:0 auto 72px}
+  .panel{margin-bottom:88px}
+  .panel .head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .panel h2{font-size:30px;font-weight:400}
+  .panel p{font-size:16px;line-height:1.6;color:rgba(40,37,34,.72);margin-bottom:18px;max-width:560px}
+  .panel img{display:block;width:100%;height:auto}
+  .frame{border:1px solid rgba(40,37,34,.14)}
+  .polaroid{background:#fff;padding:14px 14px 20px;transform:rotate(-2deg);box-shadow:0 14px 34px rgba(40,37,34,.16);max-width:640px;margin:0 auto}
+  .polaroid img{width:100%;display:block}
+  .polaroid figcaption{font-style:italic;font-size:19px;text-align:center;margin-top:16px;line-height:1.4}
+  .polaroid .stamp{font-family:ui-monospace,Menlo,Consolas,monospace;font-style:normal;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(40,37,34,.45);display:block;margin-top:8px}
+  .toy{position:relative;cursor:pointer;overflow:hidden}
+  .toy img{display:block;width:100%}
+  .toy canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .toy .hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);pointer-events:none}
+  footer{text-align:center;border-top:1px solid rgba(40,37,34,.14);padding-top:32px}
+  footer p{font-size:17px;line-height:1.6;color:rgba(40,37,34,.75)}
+  @media (max-width:640px){h1{font-size:38px}.panel h2{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="micro" style="text-align:center">AriesLays &middot; preview</p>
+  <h1>Snowplows,<br>five ways</h1>
+  <p class="lede">One memory, the blizzard drive, five cute directions. Pick a number and it goes on the site. Or mix two.</p>
+
+  <section class="panel">
+    <div class="head"><span class="micro">01</span><h2>Pastel wash</h2></div>
+    <p>The same trucks and road, washed into blush pink sky, pale blue snow, warm cream headlights. The storm turns gentle.</p>
+    <img class="frame" src="images/snowplows-pastel.webp" alt="Snowplows in soft pastel colours">
+  </section>
+
+  <section class="panel">
+    <div class="head"><span class="micro">02</span><h2>Little faces</h2></div>
+    <p>The plows smile. Rosy cheeks on the grilles, and a pink butterfly riding along with the lead truck.</p>
+    <img class="frame" src="images/snowplows-cute-faces.webp" alt="Snowplows with cute smiling faces">
+  </section>
+
+  <section class="panel">
+    <div class="head"><span class="micro">03</span><h2>Paper snowflakes</h2></div>
+    <p>The original scene, with illustrated snowflakes, pink hearts, and butterflies drifting over it. Scrapbook style.</p>
+    <img class="frame" src="images/snowplows-snowflakes.webp" alt="Snowplows with paper snowflakes, hearts and butterflies">
+  </section>
+
+  <section class="panel">
+    <div class="head"><span class="micro">04</span><h2>Memory card</h2></div>
+    <p>No redrawing at all. The picture stays as it is, framed like a Polaroid, with the memory written under it in one line.</p>
+    <figure class="polaroid">
+      <img src="images/snowplows-original.png" alt="Snowplows clearing a road in a blizzard">
+      <figcaption>the day we drove around the snow trucks in a blizzard
+        <span class="stamp">a little fun emergency</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="panel">
+    <div class="head"><span class="micro">05</span><h2>The toy</h2></div>
+    <p>The picture becomes something to play with. Tap it and it snows. Try it right here.</p>
+    <div class="toy" id="toy">
+      <img src="images/snowplows-original.png" alt="Snowplows clearing a road in a blizzard">
+      <canvas id="snow"></canvas>
+      <span class="hint">tap to make it snow</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Pick a number, or tell me two to combine.<br><span class="micro">preview only &middot; nothing on the site changes until you pick</span></p>
+  </footer>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('toy');
+  var cv = document.getElementById('snow');
+  var ctx = cv.getContext('2d');
+  var flakes = [];
+  function size(){
+    cv.width = box.clientWidth;
+    cv.height = box.clientHeight;
+  }
+  size();
+  window.addEventListener('resize', size);
+  function flake(x, y, big){
+    return {x:x, y:y, r: big ? 2.5 + Math.random()*3 : 1 + Math.random()*2,
+            vy: .6 + Math.random()*1.4, vx: (Math.random()-.5)*.6,
+            a: .5 + Math.random()*.5, drift: Math.random()*6.28};
+  }
+  for (var i=0;i<14;i++) flakes.push(flake(Math.random()*cv.width, Math.random()*cv.height));
+  box.addEventListener('pointerdown', function(e){
+    var r = box.getBoundingClientRect();
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    for (var i=0;i<46;i++) flakes.push(flake(x + (Math.random()-.5)*90, y + (Math.random()-.5)*40, true));
+  });
+  function tick(){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (var i=flakes.length-1;i>=0;i--){
+      var f = flakes[i];
+      f.y += f.vy; f.x += f.vx + Math.sin(f.drift += .01)*.3;
+      if (f.y > cv.height + 6) { flakes.splice(i,1); continue; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, 6.283);
+      ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+      ctx.fill();
+    }
+    if (flakes.length < 10) flakes.push(flake(Math.random()*cv.width, -6));
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
