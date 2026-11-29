@@ -57,12 +57,45 @@ function filmTexture(seed) {
 }
 
 function soundPlayer() {
-  let audio, noise, lastPop = -1;
+  let audio, output, noise, lastPop = -1;
+  const preferences = 'arieslays-sound-v1';
+  function getMasterMute(value) {
+    try { return JSON.parse(value)?.muted === true; } catch { return false; }
+  }
+  let muted = false;
+  try {
+    muted = getMasterMute(localStorage.getItem(preferences));
+    if (window.parent !== window) muted = window.parent.arieslaysMixerMuted ?? muted;
+  } catch { /* Play is still available when storage is disabled. */ }
+  function setMute(value) {
+    muted = value;
+    if (output) output.gain.setTargetAtTime(muted ? 0 : 1, audio.currentTime, .012);
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === preferences || event.key === null) setMute(getMasterMute(event.newValue));
+  });
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin && event.source === window.parent && event.data?.type === 'arieslays-master-mute') {
+      setMute(event.data.muted === true);
+    }
+  });
+  function masterMuted() {
+    try {
+      if (window.parent !== window && typeof window.parent.arieslaysMixerMuted === 'boolean') {
+        return window.parent.arieslaysMixerMuted;
+      }
+      return getMasterMute(localStorage.getItem(preferences));
+    } catch { return muted; }
+  }
   return radius => {
     const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
+    if (!Audio || masterMuted()) return;
     try {
-      audio ||= new Audio();
+      if (!audio) {
+        audio = new Audio();
+        output = audio.createGain();
+        output.connect(audio.destination);
+      }
       if (!noise) {
         noise = audio.createBuffer(1, Math.round(audio.sampleRate * .085), audio.sampleRate);
         const samples = noise.getChannelData(0);
@@ -80,7 +113,7 @@ function soundPlayer() {
       thudGain.gain.setValueAtTime(.0001, t);
       thudGain.gain.exponentialRampToValueAtTime(.14, t + .006);
       thudGain.gain.exponentialRampToValueAtTime(.0001, t + .102);
-      thud.connect(thudGain).connect(audio.destination);
+      thud.connect(thudGain).connect(output);
       thud.start(t);
       thud.stop(t + .11);
       const snap = audio.createBufferSource();
@@ -92,7 +125,7 @@ function soundPlayer() {
       band.Q.value = .9;
       level.gain.setValueAtTime(.15, t);
       level.gain.exponentialRampToValueAtTime(.0001, t + .061);
-      snap.connect(band).connect(level).connect(audio.destination);
+      snap.connect(band).connect(level).connect(output);
       snap.start(t);
     } catch { /* Audio remains optional on browsers without an available output. */ }
   };

@@ -5,12 +5,16 @@ if (panel) {
     { name: 'music', file: 'still-in-bloom.mp3', level: .37, calibration: .69 },
     { name: 'ambience', file: 'garden-air.mp3', level: .30, calibration: .72 }
   ];
+  const toolbar = panel.closest('.site-utilities');
+  const trigger = panel.querySelector('summary');
   const resume = panel.querySelector('.sound-resume');
+  const mute = panel.querySelector('.master-mute');
   const message = panel.querySelector('.sound-message');
-  let context, master, duck, active = false;
+  let context, master, duck, active = false, muted = false;
   let generation = 0, sleep = 0;
   try {
     const saved = JSON.parse(localStorage.getItem(key)) || {};
+    muted = saved.muted === true;
     for (const track of tracks) {
       track.enabled = saved[track.name]?.enabled === true;
       const level = saved[track.name]?.level;
@@ -20,7 +24,7 @@ if (panel) {
 
   function save() {
     const data = Object.fromEntries(tracks.map(track => [track.name, { enabled: !!track.enabled, level: track.level }]));
-    try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* Keep this session's choices. */ }
+    try { localStorage.setItem(key, JSON.stringify({ ...data, muted })); } catch { /* Keep this session's choices. */ }
   }
 
   function tone(parameter, value, seconds = .18) {
@@ -47,13 +51,20 @@ if (panel) {
       const on = active && track.enabled;
       wanted ||= on && track.level > 0;
       playing ||= Boolean(on && track.source && track.level > 0);
-      track.toggle.textContent = on ? 'On' : 'Off';
+      track.toggle.textContent = on ? 'Mute' : 'Off';
+      const percent = Math.round(track.level * 100) + '%';
+      track.readout.value = percent;
+      track.range.style.setProperty('--volume', percent);
+      track.range.setAttribute('aria-valuetext', percent);
       track.toggle.setAttribute('aria-pressed', String(on));
       if (track.gain) tone(track.gain.gain, on ? track.level ** 1.3 * track.calibration : 0);
     }
-    panel.toggleAttribute('data-playing', playing && !document.hidden);
-    resume.hidden = active || !tracks.some(track => track.enabled);
-    restEngine(wanted);
+    panel.toggleAttribute('data-playing', playing && !document.hidden && !muted);
+    mute.textContent = muted ? 'Unmute' : 'Mute all';
+    mute.setAttribute('aria-pressed', String(muted));
+    resume.hidden = active || muted || !tracks.some(track => track.enabled);
+    if (master) tone(master.gain, document.hidden || muted ? 0 : 1, .075);
+    restEngine(wanted && !muted);
   }
 
   async function load(track) {
@@ -96,7 +107,7 @@ if (panel) {
         try { context = new Audio({ sampleRate: 24000 }); }
         catch { context = new Audio(); }
         master = context.createGain();
-        master.gain.value = document.hidden ? 0 : 1;
+        master.gain.value = document.hidden || muted ? 0 : 1;
         duck = context.createGain();
         duck.connect(master).connect(context.destination);
       }
@@ -117,6 +128,7 @@ if (panel) {
   for (const track of tracks) {
     track.toggle = panel.querySelector(`[data-toggle="${track.name}"]`);
     track.range = panel.querySelector(`[data-level="${track.name}"]`);
+    track.readout = track.range.parentElement.querySelector("output");
     track.range.value = Math.round(track.level * 100);
     track.toggle.addEventListener('click', () => {
       track.enabled = active ? !track.enabled : true;
@@ -134,28 +146,53 @@ if (panel) {
     });
   }
   resume.addEventListener('click', start);
-  document.addEventListener('visibilitychange', () => {
-    if (master) tone(master.gain, document.hidden ? 0 : 1, .11);
+  function signalMute() {
+    window.arieslaysMixerMuted = muted;
+    const bubble = document.querySelector('iframe[title="Bubble Daydream"]');
+    bubble?.contentWindow?.postMessage({ type: 'arieslays-master-mute', muted }, location.origin);
+  }
+  mute.addEventListener('click', () => {
+    muted = !muted;
+    save();
+    signalMute();
+    render();
+    if (!muted && !active && tracks.some(track => track.enabled)) start();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { muted = JSON.parse(event.newValue)?.muted === true; } catch { return; }
+    signalMute();
     render();
   });
+  panel.addEventListener('toggle', () => {
+    trigger.setAttribute('aria-expanded', String(panel.open));
+    if (panel.open) toolbar.dispatchEvent(new CustomEvent('arieslays-utility-open', { detail: 'sound' }));
+  });
+  toolbar.addEventListener('arieslays-utility-open', event => { if (event.detail === 'theme') panel.open = false; });
+  document.addEventListener('visibilitychange', render);
   document.addEventListener('pointerdown', event => {
+    if (panel.open && !panel.contains(event.target)) panel.open = false;
+  });
+  document.addEventListener('focusin', event => {
     if (panel.open && !panel.contains(event.target)) panel.open = false;
   });
   document.addEventListener('keydown', event => {
     if (panel.open && event.key === 'Escape') {
+      event.preventDefault();
       panel.open = false;
-      panel.querySelector('summary').focus();
+      if (panel.contains(document.activeElement)) trigger.focus();
     }
   });
   // A locally enabled bubble pop briefly softens the background mix.
   window.addEventListener('message', event => {
     const frame = document.querySelector('iframe[title="Bubble Daydream"]');
-    if (!duck || event.origin !== location.origin || event.source !== frame?.contentWindow
+    if (!duck || muted || event.origin !== location.origin || event.source !== frame?.contentWindow
         || event.data?.type !== 'arieslays-bubble-pop') return;
     const now = context.currentTime;
     duck.gain.cancelScheduledValues(now);
     duck.gain.setTargetAtTime(.76, now, .033);
     duck.gain.setTargetAtTime(1, now + .16, .19);
   });
+  signalMute();
   render();
 }

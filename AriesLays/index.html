@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="site-theme.js"></script>
+<script src="site-theme.js?v=glasswing"></script>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="site-fonts.css">
+<link rel="stylesheet" href="site-fonts.css?v=glasswing">
 <title>AriesLays — butterflies &amp; blooms</title>
 <meta name="description" content="AriesLays loves butterflies and cute things. Beautiful flowers, beautiful everything cute and pink.">
 <!-- arieslays-v7 -->
@@ -51,15 +51,6 @@
 
   .wrap{max-width:var(--max);margin:0 auto;padding:0 32px}
   @media (max-width:760px){.wrap{padding:0 20px}}
-
-  /* ---------- loading mark: brief, centered, then gone ---------- */
-  .loader{
-    position:fixed;inset:0;z-index:200;background:var(--paper);
-    display:flex;align-items:center;justify-content:center;
-    transition:opacity .5s ease;pointer-events:none;
-  }
-  .loader.done{opacity:0}
-  .loader svg{width:44px;height:44px}
 
   /* ---------- custom cursor: navy dot + hover pill ---------- */
   .cursor-dot{
@@ -313,8 +304,10 @@
     html{scroll-behavior:auto}
   }
 </style>
-<link rel="stylesheet" href="site-theme.css">
-<script type="module" src="site-audio.js"></script>
+<link rel="stylesheet" href="site-theme.css?v=glasswing">
+<link rel="stylesheet" href="site-utilities.css">
+<script type="module" src="glasswing-theme-picker.js"></script>
+<script type="module" src="site-audio.js?v=glasswing"></script>
 <script type="module" src="experiences/portrait.js"></script>
 </head>
 <body class="site-page">
@@ -361,8 +354,19 @@
   </defs>
 </svg>
 
-<div class="loader" id="loader" aria-hidden="true">
-  <svg viewBox="0 0 100 100"><use href="#petal-mark"/></svg>
+<div class="site-splash" aria-hidden="true">
+  <div class="splash-lockup">
+    <div class="splash-emblem">
+      <i class="splash-orbit"></i>
+      <svg viewBox="0 0 336 224">
+        <use class="splash-wing left" href="images/glasswing-interface.svg#left-wings"/>
+        <use class="splash-wing right" href="images/glasswing-interface.svg#right-wings"/>
+        <use href="images/glasswing-interface.svg#glasswing-body"/>
+      </svg>
+    </div>
+    <p>Aries<span>Lays</span></p>
+    <small>Butterflies &amp; Blooms</small>
+  </div>
 </div>
 
 <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
@@ -379,48 +383,33 @@
     </ul>
   </div>
   <div class="site-utilities">
-    <fieldset class="mood-picker" id="mood-picker">
-      <legend>Page mood</legend>
-      <label class="swatch" style="--swatch:#F5F1EB" title="Original cream">
-        <input type="radio" name="mood" value="original" aria-label="Original cream" checked>
-        <span aria-hidden="true"></span>
-      </label>
-      <label class="swatch" style="--swatch:#F3D8D6" title="Blush Pink">
-        <input type="radio" name="mood" value="blush" aria-label="Blush Pink">
-        <span aria-hidden="true"></span>
-      </label>
-      <label class="swatch" style="--swatch:#E6BFC0" title="Dusty Rose">
-        <input type="radio" name="mood" value="rose" aria-label="Dusty Rose">
-        <span aria-hidden="true"></span>
-      </label>
-      <label class="swatch" style="--swatch:#CFC1DE" title="Soft Lavender">
-        <input type="radio" name="mood" value="lavender" aria-label="Soft Lavender">
-        <span aria-hidden="true"></span>
-      </label>
-      <label class="swatch" style="--swatch:#E6D5B3" title="Warm Sand">
-        <input type="radio" name="mood" value="sand" aria-label="Warm Sand">
-        <span aria-hidden="true"></span>
-      </label>
-      <label class="swatch" style="--swatch:#C5DDD4" title="Sage Mint">
-        <input type="radio" name="mood" value="sage" aria-label="Sage Mint">
-        <span aria-hidden="true"></span>
-      </label>
-    </fieldset>
+    <glasswing-theme-picker></glasswing-theme-picker>
     <details class="site-sound">
-      <summary><span class="sound-indicator" aria-hidden="true"></span>Sound</summary>
-      <div class="sound-panel">
-        <button type="button" class="sound-resume" hidden>Resume saved sound</button>
-        <div class="sound-channel">
-          <label for="music-level">Music</label>
-          <input id="music-level" data-level="music" type="range" min="0" max="100" value="37" aria-label="Music volume">
-          <button type="button" data-toggle="music" aria-label="Music playback" aria-pressed="false">Off</button>
+      <summary class="utility-trigger" aria-expanded="false" aria-controls="sound-mixer">
+        <span class="sound-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Sound</span>
+      </summary>
+      <div class="utility-popover sound-panel" id="sound-mixer" role="region" aria-labelledby="mixer-title">
+        <div class="utility-content">
+          <header class="utility-heading">
+            <h2 id="mixer-title">Sound</h2>
+            <button class="master-mute" type="button" aria-pressed="false" aria-label="Master mute">Mute all</button>
+          </header>
+          <button type="button" class="sound-resume utility-link" hidden>Resume saved sound</button>
+          <div class="sound-channel">
+            <label for="music-level">Music</label>
+            <output for="music-level" aria-hidden="true">37%</output>
+            <input id="music-level" data-level="music" type="range" min="0" max="100" value="37" aria-label="Music volume">
+            <button type="button" data-toggle="music" aria-label="Music playback" aria-pressed="false">Off</button>
+          </div>
+          <div class="sound-channel">
+            <label for="ambience-level">Ambience</label>
+            <output for="ambience-level" aria-hidden="true">30%</output>
+            <input id="ambience-level" data-level="ambience" type="range" min="0" max="100" value="30" aria-label="Ambient volume">
+            <button type="button" data-toggle="ambience" aria-label="Ambient playback" aria-pressed="false">Off</button>
+          </div>
+          <p class="sound-message" role="status"></p>
         </div>
-        <div class="sound-channel">
-          <label for="ambience-level">Ambience</label>
-          <input id="ambience-level" data-level="ambience" type="range" min="0" max="100" value="30" aria-label="Ambient volume">
-          <button type="button" data-toggle="ambience" aria-label="Ambient playback" aria-pressed="false">Off</button>
-        </div>
-        <p class="sound-message" role="status"></p>
       </div>
     </details>
   </div>
@@ -516,35 +505,35 @@
     <div class="exp-grid" id="expGrid">
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/butterfly-sanctuary.html?embed" title="Butterfly Sanctuary" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/butterfly-sanctuary.html?embed&amp;v=glasswing" title="Butterfly Sanctuary" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/butterfly-sanctuary.html">Butterfly Sanctuary</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/a-little-letter.html?embed" title="A Little Letter" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/a-little-letter.html?embed&amp;v=glasswing" title="A Little Letter" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/a-little-letter.html">A Little Letter</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/bubble-daydream.html?embed" title="Bubble Daydream" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/bubble-daydream.html?embed&amp;v=glasswing" title="Bubble Daydream" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/bubble-daydream.html">Bubble Daydream</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/grow-a-garden.html?embed" title="Grow a Garden" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/grow-a-garden.html?embed&amp;v=glasswing" title="Grow a Garden" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/grow-a-garden.html">Grow a Garden</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/hummingbird.html?embed" title="Hummingbird" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/hummingbird.html?embed&amp;v=glasswing" title="Hummingbird" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/hummingbird.html">Hummingbird</a></h3>
       </article>
@@ -563,7 +552,7 @@
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/petal-pond.html?embed" title="Petal Pond" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/petal-pond.html?embed&amp;v=glasswing" title="Petal Pond" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/petal-pond.html">Petal Pond</a></h3>
       </article>
@@ -577,7 +566,7 @@
 
       <article class="exp-item exp-finale">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/little-memories.html?embed" title="Little Memories" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/little-memories.html?embed&amp;v=glasswing" title="Little Memories" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/little-memories.html">Little Memories</a></h3>
       </article>
@@ -620,12 +609,6 @@
   "use strict";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(pointer: fine)").matches;
-
-  /* ---- loading mark: brief, then gone ---- */
-  var loader = document.getElementById("loader");
-  function dismissLoader(){ if (loader) { loader.classList.add("done"); setTimeout(function(){ loader.remove(); }, 600); } }
-  if (reduceMotion) { dismissLoader(); }
-  else { setTimeout(dismissLoader, 700); }
 
   /* ---- custom cursor: navy dot + hover pill ---- */
   var dot = document.getElementById("cursorDot");

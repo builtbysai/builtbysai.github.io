@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 224">
+  <defs>
+    <path id="forewing" d="M165 124C144 104 117 70 90 46 68 26 41 13 25 17c-13 4-15 20-9 40 6 23 19 43 36 55 21 15 54 17 76 16 17-1 28 0 37-4Z"/>
+    <path id="hindwing" d="M166 126c-18-6-44-6-67-1-29 7-50 23-55 42-5 17 1 35 17 39 9 4 18 2 24-1 11 6 24 2 32-5 10 2 20-6 24-15 16-9 23-30 25-59Z"/>
+    <path id="veil-fore" d="M159 120c-31-37-57-66-80-84C53 18 29 14 23 26c-7 13 3 43 14 59 17 31 47 38 82 38 14 0 31 0 40-3Z"/>
+    <path id="veil-hind" d="M160 130c-21-5-42-5-61 0-24 6-45 19-49 38-6 18 4 32 16 33 9 2 17-2 20-4 10 6 22 1 29-6 11 2 18-6 22-13 14-12 21-30 23-48Z"/>
+    <linearGradient id="rose" x1=".02" y1=".10" x2=".96" y2=".98" color-interpolation="linearRGB">
+      <stop stop-color="#b86f9a" stop-opacity=".64"/><stop offset=".22" stop-color="#f7c5d9" stop-opacity=".72"/><stop offset=".48" stop-color="#fff5ed" stop-opacity=".17"/><stop offset=".65" stop-color="#ffc3a3" stop-opacity=".62"/><stop offset=".85" stop-color="#ffd8ad" stop-opacity=".72"/><stop offset="1" stop-color="#91526a" stop-opacity=".79"/>
+    </linearGradient>
+    <linearGradient id="sky" x1=".02" y1=".12" x2=".92" y2=".91" color-interpolation="linearRGB">
+      <stop stop-color="#9782b7" stop-opacity=".73"/><stop offset=".2" stop-color="#dfcafa" stop-opacity=".70"/><stop offset=".5" stop-color="#f0ecff" stop-opacity=".17"/><stop offset=".71" stop-color="#a6d5e8" stop-opacity=".53"/><stop offset=".88" stop-color="#a4e5de" stop-opacity=".76"/><stop offset="1" stop-color="#6585a1" stop-opacity=".83"/>
+    </linearGradient>
+    <linearGradient id="honey" x1=".18" y1=".98" x2=".88" y2=".16" color-interpolation="linearRGB">
+      <stop stop-color="#87a670" stop-opacity=".79"/><stop offset=".30" stop-color="#d6e2a5" stop-opacity=".64"/><stop offset=".52" stop-color="#fff8cf" stop-opacity=".20"/><stop offset=".73" stop-color="#f7d198" stop-opacity=".58"/><stop offset="1" stop-color="#b08462" stop-opacity=".81"/>
+    </linearGradient>
+    <linearGradient id="sage" x1=".18" y1=".98" x2=".86" y2=".05" color-interpolation="linearRGB">
+      <stop stop-color="#ba81ad" stop-opacity=".71"/><stop offset=".22" stop-color="#edc5ed" stop-opacity=".68"/><stop offset=".49" stop-color="#eee6ff" stop-opacity=".18"/><stop offset=".71" stop-color="#bedbcc" stop-opacity=".68"/><stop offset="1" stop-color="#698e82" stop-opacity=".79"/>
+    </linearGradient>
+    <linearGradient id="glint" x2=".8" y2="1">
+      <stop stop-color="#fff" stop-opacity=".10"/><stop offset=".31" stop-color="#fffaf4" stop-opacity=".76"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/><stop offset=".57" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="thorax">
+      <stop stop-color="#693c59"/><stop offset=".48" stop-color="#a06b83"/><stop offset="1" stop-color="#412c45"/>
+    </linearGradient>
+    <g id="fore-veins" fill="none" stroke="#5c4157" stroke-linecap="round">
+      <path d="M164 123c-36-12-73-26-105-48C42 63 27 45 23 26m139 97C126 103 94 82 70 61 53 46 38 32 29 23m130 98c-38-8-76-10-105-25-11-6-21-15-27-27m131 53c-31 0-61 1-83-6m76 6c-14-16-26-31-40-44" stroke-width="1.05" opacity=".76"/>
+      <path d="M63 78c-7-15-18-32-22-46m37 55c-5-10-12-21-16-35m33 46c-3-11-7-20-9-29m22 35c-1-8-1-14-3-20m18 26c-13 3-24 4-33 3M48 68c-12-1-19-7-25-12m47 29c-10 1-22-2-31-6M92 98c-13 2-28 0-39-4m61 16c-8 4-19 7-32 8m52-3c-4 5-11 7-19 8m-13-38c-3-9-4-13-5-17m-33-10c-2-7-6-15-9-20m-7 11-10-3m-5 15 8 1" stroke-width=".59" opacity=".63"/>
+      <path d="M154 119C112 103 76 77 48 52M125 117C90 112 61 105 47 93M103 74C84 54 60 36 39 27" stroke="#fffaf5" stroke-width=".65" opacity=".75"/>
+    </g>
+    <g id="hind-veins" fill="none" stroke="#535149" stroke-linecap="round">
+      <path d="M162 129c-32 8-65 24-96 62m94-61c-24 11-50 27-71 69m71-69c-20 14-36 35-43 61m44-60c-13 14-19 27-24 46m24-48c-34-1-70 5-105 30m103-30c-22-4-41-2-62 1" stroke-width=".95" opacity=".8"/>
+      <path d="M115 147c-19 3-37 0-52 8m39 1c-16 1-34 4-49 14m37-4c-13 2-24 7-35 14m38-13c-2 9-8 20-15 27m25-33c2 12-6 26-10 33m21-42c1 12-1 25-7 39m22-50c0 9 2 21-4 34m15-39c2 10 1 18-3 28m-47-27 2 6m27-10 3 4m-50 38-9 4" stroke-width=".56" opacity=".66"/>
+      <path d="M153 134c-23 10-43 25-56 49m46-48c-33 12-57 24-73 45m63-47c-19-1-31 1-43 7" stroke="#fff8ef" stroke-width=".62" opacity=".69"/>
+    </g>
+    <g id="fore-rims" fill="none" stroke-linecap="round">
+      <use href="#veil-fore" stroke="#fffcf4" stroke-width="1.5" opacity=".74"/>
+      <path d="M159 121C127 86 103 58 78 39 54 21 34 17 25 24c-9 7-4 27 3 42 12 25 29 44 51 49" stroke="#6c465b" stroke-width="1.2" opacity=".62"/>
+      <path d="M28 24c-9 15 1 38 8 51m1 2 4 8m3 4 5 7m14 8 5 3m-28-84 5 2m13 4 7 4m4 3 5 4m5 3 5 5" stroke="#fff7ea" stroke-width="1.8" opacity=".81"/>
+      <path d="M19 31c2-7 7-11 13-11m-12 29 2 8m5 11 2 4m13 22 4 5m9 7 5 4m51 14 7 1" stroke="#806274" stroke-width="1.05" opacity=".7"/>
+    </g>
+    <g id="hind-rims" fill="none" stroke-linecap="round">
+      <use href="#veil-hind" stroke="#fcfff0" stroke-width="1.5" opacity=".79"/>
+      <path d="M154 132c-40-8-81 4-96 23-9 11-12 25-8 34 5 12 18 14 27 11m14 1c10 3 18-4 23-8m7-2c4 0 10-6 14-12" stroke="#52624e" stroke-width="1.1" opacity=".57"/>
+      <path d="M51 184l2 6m6 6 4 2m9 1 4-1m17 3 7-1m12-6 2-2m12-2 4-4m10-6 4-4" stroke="#fff9ec" stroke-width="2.6" opacity=".83"/>
+    </g>
+    <g id="left-wings">
+      <use href="#hindwing" fill="url(#honey)" stroke="#685c54" stroke-width="1.45"/>
+      <use href="#veil-hind" fill="url(#glint)"/><use href="#hind-veins"/><use href="#hind-rims"/>
+      <use href="#forewing" fill="url(#rose)" stroke="#654659" stroke-width="1.55"/>
+      <use href="#veil-fore" fill="url(#glint)"/><use href="#fore-veins"/><use href="#fore-rims"/>
+    </g>
+    <g id="right-wings" transform="translate(336 0) scale(-1 1)">
+      <use href="#hindwing" fill="url(#sage)" stroke="#66596b" stroke-width="1.45"/>
+      <use href="#veil-hind" fill="url(#glint)"/><use href="#hind-veins"/><use href="#hind-rims"/>
+      <use href="#forewing" fill="url(#sky)" stroke="#574a68" stroke-width="1.55"/>
+      <use href="#veil-fore" fill="url(#glint)"/><use href="#fore-veins"/><use href="#fore-rims"/>
+    </g>
+    <g id="glasswing-body">
+      <g fill="none" stroke="#5d435c" stroke-width="1.24" stroke-linecap="round">
+        <path d="M166 109c-4-11-7-26-15-34-5-6-11-7-12-2-.8 3 2 5 4 4m28 32c3-15 8-28 15-36 5-6 11-7 12-2 .5 3-2 5-4 4"/>
+        <path d="M165 125l-9 6m15-6 9 6m-15-2-6 10m12-10 6 10" opacity=".75"/>
+      </g>
+      <path d="M168 113c-5 0-7 7-6 15 .6 13 3 25 6 29 4-4 6-18 6-29 .5-8-2-15-6-15Z" fill="url(#thorax)" stroke="#593953" stroke-width=".86"/>
+      <ellipse cx="168" cy="111" rx="4.7" ry="5.3" fill="#573b51"/>
+      <path d="M164 132q4 2 8 0m-7 6q3 2 6 0m-5 6q2 1.5 4 0m-3 5 2 0" fill="none" stroke="#f3c7ce" stroke-width=".72" opacity=".70"/>
+      <path d="M167 108c1.3-1 2-.4 2.7.3m-2.6 9c-1.9 2.5-1.9 7-1.5 11" fill="none" stroke="#fff2e7" stroke-width=".72" opacity=".78"/>
+    </g>
+  </defs>
+  <g id="glasswing-art">
+    <use href="#left-wings"/><use href="#right-wings"/><use href="#glasswing-body"/>
+  </g>
+</svg>
