@@ -206,6 +206,7 @@
     font-family:"Courier Prime",ui-monospace,monospace;font-size:11px;
     letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
   }
+  .exp-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .exp-art .count{
     position:absolute;right:16px;top:14px;z-index:3;
     font-family:"Courier Prime",ui-monospace,monospace;font-size:11px;
@@ -319,7 +320,7 @@
     overflow:hidden;
   }
   .polaroid .frame img{
-    width:100%;height:100%;object-fit:cover;object-position:28% 30%;display:block;
+    width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;
   }
   .polaroid .stamp{
     position:absolute;left:50%;bottom:10px;transform:translate(-50%,0) rotate(-6deg);
@@ -336,9 +337,11 @@
   .foot-cut{position:absolute;pointer-events:none}
   .foot-cut img{display:block;width:100%;height:auto}
   .foot-photo{width:160px;right:2%;top:150px;transform:rotate(-8deg)}
+  .foot-selfie{width:140px;right:8%;top:330px;transform:rotate(4deg)}
   @media (max-width:900px){
     .polaroid{position:static;transform:rotate(-4deg);margin:56px auto 0}
     .foot-photo{display:none}
+    .foot-selfie{display:none}
   }
   @media (max-width:760px){
     #contact{padding-top:170px}
@@ -567,12 +570,10 @@
         </article>
 
         <article class="exp-item">
-          <div class="exp-art">
-            <div class="waiting">
-              <p>Waiting for<br>Malaya&rsquo;s real work</p>
-            </div>
+          <div class="exp-art" data-pill="view post">
+            <img class="exp-photo" src="images/malaya-zipline-web.jpg" alt="Malaya ziplining high above a coastal city, smiling">
           </div>
-          <h3>Waiting, for now</h3>
+          <h3>Ziplining</h3>
         </article>
       </div>
     </div>
@@ -592,12 +593,13 @@
       </div>
       <figure class="polaroid">
         <div class="frame">
-          <img src="images/malaya.jpg" alt="Malaya">
+          <img src="images/malaya-painted.jpg" alt="Malaya, painted portrait">
           <span class="stamp">@malayaholm29</span>
         </div>
         <figcaption>Malaya</figcaption>
       </figure>
       <div class="foot-cut foot-photo" aria-hidden="true"><img src="images/butterfly-rose.png" alt=""></div>
+      <div class="foot-cut foot-selfie" aria-hidden="true"><img src="images/malaya-cutout.png" alt=""></div>
     </div>
   </div>
   <div class="bottom-bar">
