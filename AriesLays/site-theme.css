@@ -64,11 +64,12 @@ body.site-page, body.site-page nav, .site-page .work-art, .site-page .exp-art,
 .site-page .site-utilities, .site-page .sound-panel, .site-page .polaroid {
   transition: color .32s ease, background-color .32s ease, border-color .32s ease;
 }
+.site-page .exp-item .particle-portrait { transition: none; }
 .site-page nav { background: var(--nav-surface, var(--paper)); }
 .site-page .wordmark .dot, .site-page .hero .i-mark { color: var(--accent, var(--tulip)); }
 .site-page .work-art.glasswing-field { background: var(--glass-field, #f6e7d8); }
 .site-page .work-art.orchid-field { background: var(--orchid-field, #f8e7bd); }
-.site-page :is(#work,#play,#about,#contact) { scroll-margin-top: 85px; }
+.site-page :is(#work,#play,#about,#contact) { scroll-margin-top: 117px; }
 
 @media (max-width: 760px) {
   .site-page .cut-butterfly { top: max(110px, 9%); }

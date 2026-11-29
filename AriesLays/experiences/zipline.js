@@ -1,4 +1,4 @@
-import { clamp, image, mix, motion } from './canvas.js';
+import { clamp, image, mix, motion } from './canvas.js?v=audit';
 
 const photoWidth = 1400;
 const photoHeight = 933;

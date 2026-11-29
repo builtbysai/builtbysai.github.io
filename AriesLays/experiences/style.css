@@ -57,6 +57,7 @@ button { font: inherit; color: inherit; }
 .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; isolation: isolate; overflow: hidden; container-type: inline-size; }
 .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
 .stage > canvas:focus-visible { outline-offset: -5px; }
+.stage > canvas[data-experience]:not([data-rendered]) { opacity: 0; }
 .stage .pond-reflection { pointer-events: none; }
 .stage.garden { background: #eae1c9; }
 .stage.sanctuary { background: #a4a280 url(assets/sanctuary.webp) center / cover; }
@@ -185,7 +186,7 @@ button { font: inherit; color: inherit; }
 .memories::before { opacity: .64; }
 .memory {
   position: absolute; border: 0; padding: 0; left: 0; top: 0;
-  touch-action: none; cursor: grab; transform-origin: center; perspective: 90cqw; user-select: none;
+  touch-action: pinch-zoom; cursor: grab; transform-origin: center; perspective: 90cqw; user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .memory:active { cursor: grabbing; }

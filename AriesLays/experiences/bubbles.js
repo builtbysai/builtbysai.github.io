@@ -1,4 +1,4 @@
-import { bindStage, clamp, ellipse, grain, height, mix, motion, radial, random, seeded, surface, TAU, width } from './canvas.js';
+import { bindStage, clamp, ellipse, grain, height, mix, motion, radial, random, seeded, surface, TAU, width } from './canvas.js?v=audit';
 
 function backdrop() {
   const ctx = surface();

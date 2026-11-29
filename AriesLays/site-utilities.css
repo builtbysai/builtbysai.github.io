@@ -194,7 +194,7 @@ html.has-cursor .site-utilities :is(button, summary) * { cursor: pointer !import
 
 .site-splash {
   position: fixed; z-index: 200; inset: 0;
-  display: grid; place-items: center; pointer-events: none;
+  display: none; place-items: center; pointer-events: none;
   color: var(--ink);
   background: radial-gradient(ellipse at 50% 45%, var(--paper-soft), var(--bg-color) 68%);
   animation: splash-exit .34s .62s ease-in-out both;
@@ -220,7 +220,8 @@ html.has-cursor .site-utilities :is(button, summary) * { cursor: pointer !import
   from { opacity: 1; visibility: visible; }
   to { opacity: 0; visibility: hidden; }
 }
-[data-skip-splash] .site-splash, .site-page:focus-within .site-splash { display: none; }
+[data-show-splash] .site-splash { display: grid; }
+[data-show-splash] .site-page:focus-within .site-splash { display: none; }
 @media (max-width: 760px) {
   .site-utilities { right: max(15px, env(safe-area-inset-right)); }
   .utility-popover { width: min(340px, calc(100vw - 30px)); }
@@ -230,6 +231,6 @@ html.has-cursor .site-utilities :is(button, summary) * { cursor: pointer !import
   .theme-butterfly { width: min(236px, 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-splash { display: none; }
+  [data-show-splash] .site-splash { display: none; }
   .utility-popover, .site-sound[data-playing] .sound-indicator i { animation: none; }
 }

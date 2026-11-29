@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-arieslays-home>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="site-theme.js?v=glasswing"></script>
+<script src="site-theme.js?v=audit"></script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="site-fonts.css?v=glasswing">
-<title>AriesLays — butterflies &amp; blooms</title>
+<title>AriesLay's Website</title>
+<meta property="og:title" content="AriesLay's Website">
+<meta name="twitter:title" content="AriesLay's Website">
+<meta name="application-name" content="AriesLay's Website">
 <meta name="description" content="AriesLays loves butterflies and cute things. Beautiful flowers, beautiful everything cute and pink.">
 <!-- arieslays-v7 -->
 <link rel="stylesheet" href="experiences/portrait.css">
@@ -191,6 +194,7 @@
     position:relative;aspect-ratio:4/3;overflow:hidden;
     background:var(--paper-soft);
   }
+  .exp-item .particle-portrait{background:var(--paper)}
   .experience-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
   .exp-item h3 a{text-decoration:none;text-underline-offset:.15em}
   .exp-item h3 a:hover{text-decoration:underline}
@@ -212,7 +216,7 @@
   /* a transparent cut-out shows whole, on the soft paper behind it */
   .exp-photo.exp-cutout{object-fit:contain}
   /* snow toy: the tap area fills the art box, flakes fall over the photo */
-  .snow-toy{position:absolute;inset:0;cursor:pointer}
+  .snow-toy{position:absolute;inset:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .snow-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
   .exp-art .count{
     position:absolute;right:16px;top:14px;z-index:3;
@@ -304,8 +308,8 @@
     html{scroll-behavior:auto}
   }
 </style>
-<link rel="stylesheet" href="site-theme.css?v=glasswing">
-<link rel="stylesheet" href="site-utilities.css">
+<link rel="stylesheet" href="site-theme.css?v=audit">
+<link rel="stylesheet" href="site-utilities.css?v=audit">
 <script type="module" src="glasswing-theme-picker.js"></script>
 <script type="module" src="site-audio.js?v=glasswing"></script>
 <script type="module" src="experiences/portrait.js"></script>
@@ -505,35 +509,35 @@
     <div class="exp-grid" id="expGrid">
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/butterfly-sanctuary.html?embed&amp;v=glasswing" title="Butterfly Sanctuary" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/butterfly-sanctuary.html?embed&amp;v=audit" title="Butterfly Sanctuary" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/butterfly-sanctuary.html">Butterfly Sanctuary</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/a-little-letter.html?embed&amp;v=glasswing" title="A Little Letter" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/a-little-letter.html?embed&amp;v=audit" title="A Little Letter" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/a-little-letter.html">A Little Letter</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/bubble-daydream.html?embed&amp;v=glasswing" title="Bubble Daydream" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/bubble-daydream.html?embed&amp;v=audit" title="Bubble Daydream" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/bubble-daydream.html">Bubble Daydream</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/grow-a-garden.html?embed&amp;v=glasswing" title="Grow a Garden" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/grow-a-garden.html?embed&amp;v=audit" title="Grow a Garden" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/grow-a-garden.html">Grow a Garden</a></h3>
       </article>
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/hummingbird.html?embed&amp;v=glasswing" title="Hummingbird" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/hummingbird.html?embed&amp;v=audit" title="Hummingbird" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/hummingbird.html">Hummingbird</a></h3>
       </article>
@@ -552,21 +556,21 @@
 
       <article class="exp-item">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/petal-pond.html?embed&amp;v=glasswing" title="Petal Pond" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/petal-pond.html?embed&amp;v=audit" title="Petal Pond" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/petal-pond.html">Petal Pond</a></h3>
       </article>
 
       <article class="exp-item">
-        <div class="exp-art" style="background:#F5F1EB">
-          <iframe src="experiments/interactive-portrait.html" title="Interactive particle portrait. Move your mouse or drag your finger." loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>
+        <div class="exp-art particle-portrait">
+          <iframe class="experience-frame" src="experiments/interactive-portrait.html?v=audit" title="Interactive particle portrait. Move your mouse or drag your finger." loading="lazy"></iframe>
         </div>
         <h3>Made of little things</h3>
       </article>
 
       <article class="exp-item exp-finale">
         <div class="exp-art">
-          <iframe class="experience-frame" src="experiences/little-memories.html?embed&amp;v=glasswing" title="Little Memories" loading="lazy"></iframe>
+          <iframe class="experience-frame" src="experiences/little-memories.html?embed&amp;v=audit" title="Little Memories" loading="lazy"></iframe>
         </div>
         <h3><a href="experiences/little-memories.html">Little Memories</a></h3>
       </article>
@@ -640,6 +644,22 @@
     }
   }
 
+  /* Stop the portrait from the parent even when the browser suspends the iframe. */
+  var portraitFrame = document.querySelector(".particle-portrait iframe");
+  var portraitVisible = false;
+  function syncPortrait(force){
+    var bounds = portraitFrame.getBoundingClientRect();
+    var visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+    if (force === true || visible !== portraitVisible) {
+      portraitVisible = visible;
+      portraitFrame.contentWindow?.arieslaysPortraitVisibility?.(visible);
+    }
+  }
+  window.addEventListener("scroll", syncPortrait, { passive: true });
+  window.addEventListener("resize", syncPortrait);
+  portraitFrame.addEventListener("load", function(){ syncPortrait(true); });
+  window.addEventListener("pageshow", function(){ syncPortrait(true); });
+
   /* ---- the blizzard drive: tap to make it snow ---- */
   var snowToy = document.getElementById("snowToy");
   var snowCanvas = document.getElementById("snowCanvas");
@@ -661,40 +681,45 @@
     for (var i = 0; i < 46; i++) {
       flakes.push(makeFlake(x + (Math.random() - 0.5) * 90, y + (Math.random() - 0.5) * 40, true));
     }
+    if (flakes.length > 230) flakes.splice(0, flakes.length - 230);
+    if (reduceMotion) paintSnow(false);
   }
   function snowTick(){
     snowFrame = 0;
     if (!snowVisible || document.hidden) return;
+    paintSnow(true);
+    if (flakes.length < 12) flakes.push(makeFlake(Math.random() * snowCanvas.width, -6));
+    snowFrame = requestAnimationFrame(snowTick);
+  }
+  function paintSnow(moving){
     snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
     for (var i = flakes.length - 1; i >= 0; i--) {
       var f = flakes[i];
-      f.y += f.vy; f.x += f.vx + Math.sin(f.drift += 0.01) * 0.3;
+      if (moving) { f.y += f.vy; f.x += f.vx + Math.sin(f.drift += 0.01) * 0.3; }
       if (f.y > snowCanvas.height + 6) { flakes.splice(i, 1); continue; }
       snowCtx.beginPath();
       snowCtx.arc(f.x, f.y, f.r, 0, 6.283);
       snowCtx.fillStyle = "rgba(255,255,255," + f.a + ")";
       snowCtx.fill();
     }
-    if (flakes.length < 12) flakes.push(makeFlake(Math.random() * snowCanvas.width, -6));
-    snowFrame = requestAnimationFrame(snowTick);
   }
+  sizeSnow();
+  window.addEventListener("resize", sizeSnow);
+  snowToy.addEventListener("click", function(e){
+    var rect = snowToy.getBoundingClientRect();
+    snowBurst(e.clientX - rect.left, e.clientY - rect.top);
+  });
+  snowToy.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      var rect = snowToy.getBoundingClientRect();
+      snowBurst(rect.width * (0.3 + Math.random() * 0.4), rect.height * 0.5);
+    }
+  });
   if (!reduceMotion) {
-    sizeSnow();
-    window.addEventListener("resize", sizeSnow);
     for (var s = 0; s < 12; s++) {
       flakes.push(makeFlake(Math.random() * snowToy.clientWidth, Math.random() * snowToy.clientHeight));
     }
-    snowToy.addEventListener("click", function(e){
-      var rect = snowToy.getBoundingClientRect();
-      snowBurst(e.clientX - rect.left, e.clientY - rect.top);
-    });
-    snowToy.addEventListener("keydown", function(e){
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        var rect = snowToy.getBoundingClientRect();
-        snowBurst(rect.width * (0.3 + Math.random() * 0.4), rect.height * 0.5);
-      }
-    });
     function syncSnow(){
       if (snowVisible && !document.hidden && !snowFrame) snowFrame = requestAnimationFrame(snowTick);
       if ((!snowVisible || document.hidden) && snowFrame) {

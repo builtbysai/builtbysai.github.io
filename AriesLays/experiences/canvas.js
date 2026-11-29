@@ -80,6 +80,7 @@ export function bindStage(canvas, { draw, activate, move, leave, resize, press, 
   function render(step = 0) {
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     draw(ctx, step, motion.matches ? 0 : time);
+    if (!canvas.hasAttribute('data-rendered')) canvas.dataset.rendered = '';
   }
 
   function frame(now) {

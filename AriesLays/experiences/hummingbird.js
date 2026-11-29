@@ -1,4 +1,4 @@
-import { bindStage, clamp, ellipse, height, image, mix, motion, radial, seeded, surface, TAU, width } from './canvas.js';
+import { bindStage, clamp, ellipse, height, image, mix, motion, radial, seeded, surface, TAU, width } from './canvas.js?v=audit';
 
 const blossoms = [
   { x: 459, y: 240, seed: .8 }, { x: 416, y: 411, seed: 2.9 }

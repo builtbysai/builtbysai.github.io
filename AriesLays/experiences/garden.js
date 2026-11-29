@@ -1,4 +1,4 @@
-import { bindStage, clamp, ellipse, grain, height, image, mix, motion, radial, seeded, smooth, sprite, surface, width } from './canvas.js';
+import { bindStage, clamp, ellipse, grain, height, image, mix, motion, radial, seeded, smooth, sprite, surface, width } from './canvas.js?v=audit';
 
 const species = [
   { name: 'tulip', size: 88, height: 230, leaf: 97, bend: .21, narrow: .23 },

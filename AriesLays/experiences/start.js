@@ -1,11 +1,11 @@
 const canvas = document.querySelector('canvas[data-experience]');
 if (canvas) {
   const loaders = {
-    garden: () => import('./garden.js'),
-    sanctuary: () => import('./sanctuary.js'),
-    pond: () => import('./pond.js'),
-    bubbles: () => import('./bubbles.js?v=glasswing'),
-    hummingbird: () => import('./hummingbird.js')
+    garden: () => import('./garden.js?v=audit'),
+    sanctuary: () => import('./sanctuary.js?v=audit'),
+    pond: () => import('./pond.js?v=audit'),
+    bubbles: () => import('./bubbles.js?v=audit'),
+    hummingbird: () => import('./hummingbird.js?v=audit')
   };
   const observer = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting) return;

@@ -39,7 +39,35 @@
   }
 
   restore();
-  if (location.hash && location.hash !== '#top') root.dataset.skipSplash = '';
+  if (window.parent === window) {
+    // Claim the session before painting, including on direct links into an experience.
+    try {
+      const key = 'arieslays-visit-v1';
+      const first = sessionStorage.getItem(key) === null;
+      if (first) sessionStorage.setItem(key, 'visited');
+      const navigation = performance.getEntriesByType('navigation')[0];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      if (first && root.hasAttribute('data-arieslays-home') && !document.hidden &&
+          (!navigation || navigation.type === 'navigate') &&
+          (!location.hash || location.hash === '#top') &&
+          !reducedMotion.matches) {
+        root.dataset.showSplash = '';
+        const listeners = new AbortController();
+        const { signal } = listeners;
+        const dismiss = () => {
+          delete root.dataset.showSplash;
+          listeners.abort();
+        };
+        window.addEventListener('pagehide', dismiss, { signal });
+        document.addEventListener('focusin', dismiss, { signal });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) dismiss(); }, { signal });
+        reducedMotion.addEventListener('change', dismiss, { signal });
+        document.addEventListener('animationend', event => {
+          if (event.animationName === 'splash-exit') dismiss();
+        }, { signal });
+      }
+    } catch { /* Show the page immediately when session storage is unavailable. */ }
+  }
   window.addEventListener('storage', event => {
     if (event.key === hueKey || event.key === legacyKey || event.key === null) {
       restore();

@@ -1,4 +1,4 @@
-import { bindStage, clamp, ellipse, height, image, mix, motion, random, seeded, smooth, sprite, TAU, width } from './canvas.js';
+import { bindStage, clamp, ellipse, height, image, mix, motion, random, seeded, smooth, sprite, TAU, width } from './canvas.js?v=audit';
 
 const species = [
   { name: 'morpho', size: 141, beats: 4.6, speed: 91, lift: .92, turn: 3.1, body: .499 },
