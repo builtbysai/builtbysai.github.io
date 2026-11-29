@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>A Little Letter | AriesLays</title>
+<script src="../site-theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../site-theme.css">
+
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<header class="masthead">
+  <nav aria-label="AriesLays">
+    <a class="wordmark" href="../" aria-label="AriesLays home">A<span>.</span></a>
+    <a class="all-link" href="./">All experiences</a>
+  </nav>
+</header>
+<main class="preview">
+  <h1>A Little Letter</h1>
+  <div class="stage letter" data-state="sealed">
+    <img class="letter-flowers" src="assets/larkspur.webp" alt="">
+    <div class="letter-table">
+      <div class="envelope">
+        <div class="letter-sheet" id="letter-sheet" aria-hidden="true">
+          <div class="letter-top">
+            <img class="letter-illumination" src="assets/babys-breath.webp" alt="">
+            <p>Dear AriesLays,</p>
+            <p id="letter-first">You’re worth a whole armful of flowers.</p>
+          </div>
+          <div class="letter-bottom">
+            <p id="letter-second">Pick a few just because. There’s no occasion required.</p>
+            <p class="sign">With love</p>
+          </div>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-fold"></div>
+        <div class="envelope-flap">
+          <span class="seal"><img src="assets/morpho.webp" alt=""></span>
+        </div>
+      </div>
+      <button class="letter-action" type="button" aria-label="Open the envelope" aria-controls="letter-sheet" aria-expanded="false"></button>
+    </div>
+  </div>
+  <p class="instructions">Touch the seal, then unfold the letter.</p>
+</main>
+<script type="module" src="letter.js"></script>
+</body>
+</html>

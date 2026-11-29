@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Little Memories | AriesLays</title>
+<script src="../site-theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../site-theme.css">
+
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<header class="masthead">
+  <nav aria-label="AriesLays">
+    <a class="wordmark" href="../" aria-label="AriesLays home">A<span>.</span></a>
+    <a class="all-link" href="./">All experiences</a>
+  </nav>
+</header>
+<main class="preview">
+  <h1>Little Memories</h1>
+  <div class="stage memories">
+    <button class="memory memory-flower" type="button" data-memory="larkspur" aria-label="Pressed larkspur" aria-pressed="false">
+      <span class="memory-inner" aria-hidden="true">
+        <span class="memory-front"><img src="assets/larkspur.webp" draggable="false" alt=""></span>
+        <span class="memory-back"><img src="assets/larkspur.webp" draggable="false" alt=""></span>
+      </span>
+    </button>
+    <button class="memory memory-flower" type="button" data-memory="fern" aria-label="Pressed fern" aria-pressed="false">
+      <span class="memory-inner" aria-hidden="true">
+        <span class="memory-front"><img src="assets/fern.webp" draggable="false" alt=""></span>
+        <span class="memory-back"><img src="assets/fern.webp" draggable="false" alt=""></span>
+      </span>
+    </button>
+    <button class="memory memory-photo" type="button" data-memory="portrait" aria-label="AriesLays, painted portrait" aria-pressed="false">
+      <span class="memory-inner">
+        <span class="memory-front">
+          <img src="../images/arieslays-painted.jpg" draggable="false" alt="">
+          <span class="tape" aria-hidden="true"></span>
+          <span class="photo-legend">AriesLays</span>
+        </span>
+        <span class="memory-back">Beautiful everything<br>cute and pink.</span>
+      </span>
+    </button>
+    <button class="memory memory-photo" type="button" data-memory="coast" aria-label="AriesLays ziplining above the coast" aria-pressed="false">
+      <span class="memory-inner">
+        <span class="memory-front">
+          <img src="../images/arieslays-zipline.jpg" draggable="false" alt="">
+          <span class="tape" aria-hidden="true"></span>
+          <span class="photo-legend">Above the coast</span>
+        </span>
+        <span class="memory-back">The city looked so<br>little from up here.</span>
+      </span>
+    </button>
+    <button class="memory memory-note" type="button" data-memory="note" aria-label="Handwritten note" aria-pressed="false">
+      <span class="memory-inner">
+        <span class="memory-front">For all the little things<br>I want to remember.</span>
+        <span class="memory-back">Leave room<br>for one more.</span>
+      </span>
+    </button>
+    <button class="memory memory-photo" type="button" data-memory="blizzard" aria-label="Snowplows during the Blizzard Drive" aria-pressed="false">
+      <span class="memory-inner">
+        <span class="memory-front">
+          <img src="../images/snowplows-blizzard.png" draggable="false" alt="">
+          <span class="tape" aria-hidden="true"></span>
+          <span class="photo-legend">The blizzard drive</span>
+        </span>
+        <span class="memory-back">A little fun<br>emergency.</span>
+      </span>
+    </button>
+    <div class="scene-tools zip-trigger">
+      <button type="button" id="zip-open" aria-label="Open the ziplining view">Look around</button>
+    </div>
+    <div class="scene-tools" id="memory-toolbar" aria-label="Selected keepsake" hidden>
+      <button type="button" data-action="flip">Flip</button>
+      <button type="button" data-action="rotate">Rotate</button>
+    </div>
+    <div class="scene-tools" id="memory-reset"><button type="button">Reset</button></div>
+  </div>
+  <p class="instructions">Drag the keepsakes to rearrange them. Double-tap to turn one over, or choose Look around to revisit the zipline.</p>
+  <dialog class="zip-dialog" aria-labelledby="zip-caption">
+    <div class="zip-paper">
+      <figure>
+        <div class="zip-window">
+          <img src="../images/arieslays-zipline.jpg" alt="AriesLays ziplining above a coastal city, with rooftops and the ocean behind her.">
+          <canvas aria-label="Look across the original ziplining photograph. Drag or use the arrow keys to change your view." tabindex="0"></canvas>
+        </div>
+        <figcaption id="zip-caption">Above the coast <span>Drag to look around</span></figcaption>
+      </figure>
+      <form method="dialog">
+        <button type="submit" aria-label="Close the ziplining view">Close</button>
+      </form>
+    </div>
+  </dialog>
+</main>
+<script type="module" src="memories.js"></script>
+</body>
+</html>

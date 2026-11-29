@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Petal Pond | AriesLays</title>
+<script src="../site-theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../site-theme.css">
+
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<header class="masthead">
+  <nav aria-label="AriesLays">
+    <a class="wordmark" href="../" aria-label="AriesLays home">A<span>.</span></a>
+    <a class="all-link" href="./">All experiences</a>
+  </nav>
+</header>
+<main class="preview">
+  <h1>Petal Pond</h1>
+  <div class="stage pond">
+    <canvas class="pond-reflection" aria-hidden="true"></canvas>
+    <canvas data-experience="pond" tabindex="0" role="button" aria-label="Send a ripple through the pond"></canvas>
+
+  </div>
+  <p class="instructions">Touch the water to send ripples through the floating petals.</p>
+</main>
+<script type="module" src="start.js"></script>
+</body>
+</html>

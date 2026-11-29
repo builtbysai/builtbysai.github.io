@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Bubble Daydream | AriesLays</title>
+<script src="../site-theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../site-theme.css">
+
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<header class="masthead">
+  <nav aria-label="AriesLays">
+    <a class="wordmark" href="../" aria-label="AriesLays home">A<span>.</span></a>
+    <a class="all-link" href="./">All experiences</a>
+  </nav>
+</header>
+<main class="preview">
+  <h1>Bubble Daydream</h1>
+  <div class="stage bubbles">
+
+    <canvas data-experience="bubbles" tabindex="0" role="button" aria-label="Pop a bubble"></canvas>
+    <div class="scene-tools">
+      <output class="bubble-count" id="bubble-count" aria-live="polite">0 popped</output>
+      <button type="button" id="bubble-sound" aria-pressed="false">Sound off</button>
+    </div>
+  </div>
+  <p class="instructions">Tap a bubble to pop it.</p>
+</main>
+<script type="module" src="start.js"></script>
+</body>
+</html>

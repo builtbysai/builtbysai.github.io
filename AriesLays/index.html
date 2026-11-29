@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="site-theme.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site-fonts.css">
 <title>AriesLays — butterflies &amp; blooms</title>
 <meta name="description" content="AriesLays loves butterflies and cute things. Beautiful flowers, beautiful everything cute and pink.">
 <!-- arieslays-v7 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="experiences/portrait.css">
 <style>
   /* AriesLays, in kiira.in's language as observed live:
      one warm-cream page, ink display serif, mono micro-labels,
@@ -190,15 +191,18 @@
   /* ---------- experiments: staggered two-column grid ---------- */
   #play{padding:230px 0 0}
   .exp-grid{
-    display:grid;grid-template-columns:1fr 1fr;gap:0 50px;
+    display:grid;grid-template-columns:1fr 1fr;gap:106px 50px;
     align-items:start;
   }
-  .exp-col{display:flex;flex-direction:column;gap:120px}
-  .exp-col.right{margin-top:180px}
+  .exp-item:nth-child(even){margin-top:68px}
+  .exp-finale{grid-column:1 / -1;width:min(100%,660px);justify-self:center}
   .exp-item .exp-art{
     position:relative;aspect-ratio:4/3;overflow:hidden;
     background:var(--paper-soft);
   }
+  .experience-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .exp-item h3 a{text-decoration:none;text-underline-offset:.15em}
+  .exp-item h3 a:hover{text-decoration:underline}
   .exp-item h3{
     font-family:"Petrona",Georgia,serif;font-weight:400;
     font-size:27px;line-height:1.2;margin-top:20px;
@@ -226,70 +230,9 @@
   }
   @media (max-width:760px){
     #play{padding-top:140px}
-    .exp-grid{grid-template-columns:1fr}
-    .exp-col{gap:90px}
-    .exp-col.right{margin-top:0}
-  }
-
-  /* garden (tap to release) */
-  .garden{position:absolute;inset:0}
-  .garden .hint{
-    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    text-align:center;pointer-events:none;z-index:2;
-  }
-  .garden .hint p{
-    font-family:"Courier Prime",ui-monospace,monospace;font-size:12px;
-    letter-spacing:.24em;text-transform:uppercase;color:var(--muted);
-  }
-  .garden .petal-row{
-    position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;
-    gap:22px;pointer-events:none;z-index:1;
-  }
-  .garden .petal-row svg{width:26px;height:26px}
-  .released{position:absolute;pointer-events:none;z-index:5;will-change:transform}
-  .released .flutter{animation:flutter 1.4s ease-in-out infinite;transform-origin:center}
-
-  /* petal field (pointer disturbs) */
-  .petals{position:absolute;inset:0}
-  .petals .p{
-    position:absolute;width:34px;height:34px;pointer-events:none;
-    transition:transform .7s cubic-bezier(.2,.7,.3,1);will-change:transform;
-  }
-  .petals .p svg{width:100%;height:100%;display:block}
-
-  /* bloom (tap to grow) */
-  .bloom-field{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-  .bloom-field svg{width:230px;height:230px;display:block}
-  .bloom .bp{
-    transform:scale(0);transform-box:fill-box;transform-origin:50% 100%;
-    transition:transform .55s cubic-bezier(.2,.8,.3,1.2);
-  }
-  .bloom.open .bp{transform:scale(1)}
-  .bloom.open .bp:nth-child(2){transition-delay:.08s}
-  .bloom.open .bp:nth-child(3){transition-delay:.16s}
-  .bloom.open .bp:nth-child(4){transition-delay:.24s}
-  .bloom.open .bp:nth-child(5){transition-delay:.32s}
-  .bloom .bc{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .4s ease .42s}
-  .bloom.open .bc{transform:scale(1)}
-
-  /* chase (butterfly keeps its distance) */
-  .chase{position:absolute;inset:0;overflow:hidden}
-  .chase .runner{
-    position:absolute;left:50%;top:50%;width:56px;height:44px;
-    transform:translate(-50%,-50%);pointer-events:none;z-index:4;
-    transition:transform .55s cubic-bezier(.2,.7,.3,1);will-change:transform;
-  }
-  .chase .runner.fluttering .flutter{animation:flutter .5s ease-in-out infinite;transform-origin:center}
-  .chase .stray{position:absolute;opacity:.8;pointer-events:none}
-
-  /* waiting slot */
-  .waiting{position:absolute;inset:0;background:#eae3d6;display:flex;align-items:center;justify-content:center;text-align:center}
-  .waiting p{
-    font-family:"Courier Prime",ui-monospace,monospace;font-size:12px;
-    letter-spacing:.24em;text-transform:uppercase;color:var(--muted);line-height:2;
-  }
-
-  @keyframes flutter{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.68)}}
+    .exp-grid{grid-template-columns:1fr;gap:90px}
+    .exp-item:nth-child(even){margin-top:0}
+      }
 
   /* ---------- contact / footer ---------- */
   #contact{padding:300px 0 0}
@@ -370,8 +313,11 @@
     html{scroll-behavior:auto}
   }
 </style>
+<link rel="stylesheet" href="site-theme.css">
+<script type="module" src="site-audio.js"></script>
+<script type="module" src="experiences/portrait.js"></script>
 </head>
-<body>
+<body class="site-page">
 
 <!-- drawn in code: butterfly, four-petal mark, five-petal bloom, leaf -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -432,6 +378,52 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
+  <div class="site-utilities">
+    <fieldset class="mood-picker" id="mood-picker">
+      <legend>Page mood</legend>
+      <label class="swatch" style="--swatch:#F5F1EB" title="Original cream">
+        <input type="radio" name="mood" value="original" aria-label="Original cream" checked>
+        <span aria-hidden="true"></span>
+      </label>
+      <label class="swatch" style="--swatch:#F3D8D6" title="Blush Pink">
+        <input type="radio" name="mood" value="blush" aria-label="Blush Pink">
+        <span aria-hidden="true"></span>
+      </label>
+      <label class="swatch" style="--swatch:#E6BFC0" title="Dusty Rose">
+        <input type="radio" name="mood" value="rose" aria-label="Dusty Rose">
+        <span aria-hidden="true"></span>
+      </label>
+      <label class="swatch" style="--swatch:#CFC1DE" title="Soft Lavender">
+        <input type="radio" name="mood" value="lavender" aria-label="Soft Lavender">
+        <span aria-hidden="true"></span>
+      </label>
+      <label class="swatch" style="--swatch:#E6D5B3" title="Warm Sand">
+        <input type="radio" name="mood" value="sand" aria-label="Warm Sand">
+        <span aria-hidden="true"></span>
+      </label>
+      <label class="swatch" style="--swatch:#C5DDD4" title="Sage Mint">
+        <input type="radio" name="mood" value="sage" aria-label="Sage Mint">
+        <span aria-hidden="true"></span>
+      </label>
+    </fieldset>
+    <details class="site-sound">
+      <summary><span class="sound-indicator" aria-hidden="true"></span>Sound</summary>
+      <div class="sound-panel">
+        <button type="button" class="sound-resume" hidden>Resume saved sound</button>
+        <div class="sound-channel">
+          <label for="music-level">Music</label>
+          <input id="music-level" data-level="music" type="range" min="0" max="100" value="37" aria-label="Music volume">
+          <button type="button" data-toggle="music" aria-label="Music playback" aria-pressed="false">Off</button>
+        </div>
+        <div class="sound-channel">
+          <label for="ambience-level">Ambience</label>
+          <input id="ambience-level" data-level="ambience" type="range" min="0" max="100" value="30" aria-label="Ambient volume">
+          <button type="button" data-toggle="ambience" aria-label="Ambient playback" aria-pressed="false">Off</button>
+        </div>
+        <p class="sound-message" role="status"></p>
+      </div>
+    </details>
+  </div>
 </nav>
 
 <header class="hero" id="top">
@@ -453,8 +445,8 @@
     </div>
 
     <article class="work-item">
-      <div class="work-art" data-pill="view project" style="background:#f6e7d8">
-        <img src="images/arieslays-glasswing.png" alt="A pink glasswing butterfly with its wings spread">
+      <div class="work-art glasswing-field" data-pill="view project">
+        <img loading="lazy" src="images/arieslays-glasswing.png" alt="A pink glasswing butterfly with its wings spread">
       </div>
       <div class="work-caption">
         <h3><em>Glasswing</em> &mdash; a pink glasswing butterfly, wings spread.</h3>
@@ -468,7 +460,7 @@
 
     <article class="work-item">
       <div class="work-art" data-pill="view project" style="background:#e6e0d2">
-        <img class="work-photo" src="images/arieslays-tulip-field.jpg" alt="A field of pink tulips in the morning mist">
+        <img class="work-photo" loading="lazy" src="images/arieslays-tulip-field.jpg" alt="A field of pink tulips in the morning mist">
       </div>
       <div class="work-caption">
         <h3><em>Tulip field</em> &mdash; pink tulips in the morning mist.</h3>
@@ -480,9 +472,29 @@
       </div>
     </article>
 
+    <article class="work-item" id="permanent-wings">
+      <div class="wings-field">
+        <div class="wings-portrait" data-flight="resting">
+          <img class="wings-original" src="experiences/assets/portrait.jpg" width="832" height="1248" loading="lazy" alt="A woman viewed from behind against a muted rose backdrop, with a butterfly tattoo on her right shoulder blade.">
+          <img class="wings-skin" data-layer="tattoo-skin.png" alt="" aria-hidden="true">
+          <div class="wings-shadow" aria-hidden="true">
+            <img data-layer="tattoo-left.png" alt=""><img data-layer="tattoo-right.png" alt="">
+          </div>
+          <div class="wings-fly" aria-hidden="true">
+            <img data-layer="tattoo-left.png" alt=""><img data-layer="tattoo-right.png" alt=""><img data-layer="tattoo-body.png" alt="">
+          </div>
+          <button class="wings-hotspot" type="button" aria-label="Let the tattoo butterfly take flight"></button>
+        </div>
+      </div>
+      <div class="wings-caption">
+        <h3>Permanent Wings</h3>
+        <p>Not every butterfly flies away.</p>
+      </div>
+    </article>
+
     <article class="work-item">
-      <div class="work-art" data-pill="view project" style="background:#f8e7bd">
-        <img src="images/arieslays-orchid.png" alt="A pink orchid in full bloom">
+      <div class="work-art orchid-field" data-pill="view project">
+        <img loading="lazy" src="images/arieslays-orchid.png" alt="A pink orchid in full bloom">
       </div>
       <div class="work-caption">
         <h3><em>Orchid</em> &mdash; a pink orchid, in full bloom.</h3>
@@ -502,98 +514,73 @@
       <h2>Experiments</h2>
     </div>
     <div class="exp-grid" id="expGrid">
-      <div class="exp-col left">
-        <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <div class="garden" id="garden" role="button" tabindex="0" aria-label="Butterfly garden. Activate to release a butterfly.">
-              <div class="hint"><p>Tap to release a butterfly</p></div>
-              <div class="count" id="gardenCount">0 released</div>
-              <div class="petal-row" aria-hidden="true">
-                <svg viewBox="0 0 100 100" style="color:#e75480"><use href="#petal"/></svg>
-                <svg viewBox="0 0 100 100" style="color:#f2b234"><use href="#petal"/></svg>
-                <svg viewBox="0 0 100 100" style="color:#f7a8c4"><use href="#petal"/></svg>
-                <svg viewBox="0 0 100 100" style="color:#9b7ed9"><use href="#petal"/></svg>
-              </div>
-            </div>
-          </div>
-          <h3>The butterfly garden</h3>
-        </article>
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/butterfly-sanctuary.html?embed" title="Butterfly Sanctuary" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/butterfly-sanctuary.html">Butterfly Sanctuary</a></h3>
+      </article>
 
-        <article class="exp-item">
-          <div class="exp-art" style="background:#F5F1EB">
-            <iframe src="experiments/interactive-portrait.html" title="Interactive particle portrait. Move your mouse or drag your finger." loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>
-          </div>
-          <h3>Made of little things</h3>
-        </article>
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/a-little-letter.html?embed" title="A Little Letter" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/a-little-letter.html">A Little Letter</a></h3>
+      </article>
 
-        <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <div class="chase" id="chaseField">
-              <svg class="stray" style="left:12%;top:18%;width:34px;height:34px;color:#e75480" viewBox="0 0 100 100" aria-hidden="true"><use href="#petal"/></svg>
-              <svg class="stray" style="right:14%;bottom:20%;width:28px;height:28px;color:#9b7ed9" viewBox="0 0 100 100" aria-hidden="true"><use href="#petal"/></svg>
-              <svg class="stray" style="left:20%;bottom:12%;width:26px;height:26px;color:#f2b234" viewBox="0 0 100 100" aria-hidden="true"><use href="#petal"/></svg>
-              <div class="runner" id="runner" style="color:#282522">
-                <svg class="flutter" viewBox="0 0 100 80" aria-hidden="true"><use href="#butterfly"/></svg>
-              </div>
-            </div>
-            <span class="micro">Move your cursor</span>
-          </div>
-          <h3>Catch me if you can</h3>
-        </article>
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/bubble-daydream.html?embed" title="Bubble Daydream" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/bubble-daydream.html">Bubble Daydream</a></h3>
+      </article>
 
-        <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <img class="exp-photo exp-cutout" src="images/arieslays-hummingbird.png" alt="A hummingbird hovering beside a pink cherry blossom branch">
-          </div>
-          <h3>Hummingbird</h3>
-        </article>
-      </div>
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/grow-a-garden.html?embed" title="Grow a Garden" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/grow-a-garden.html">Grow a Garden</a></h3>
+      </article>
 
-      <div class="exp-col right" id="expRight">
-        <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <div class="petals" id="petalField" aria-label="Petal field. Move your pointer across it to disturb the petals."></div>
-            <span class="micro">Move across it</span>
-          </div>
-          <h3>A field of petals</h3>
-        </article>
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/hummingbird.html?embed" title="Hummingbird" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/hummingbird.html">Hummingbird</a></h3>
+      </article>
 
-        <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <div class="bloom-field" id="bloomField" role="button" tabindex="0" aria-label="Bloom. Activate to grow a bloom.">
-              <svg class="bloom" id="bloomSvg" viewBox="0 0 100 100" aria-hidden="true">
-                <g transform="rotate(0 50 50)"><ellipse class="bp" cx="50" cy="24" rx="16" ry="22" fill="#e75480"/></g>
-                <g transform="rotate(72 50 50)"><ellipse class="bp" cx="50" cy="24" rx="16" ry="22" fill="#f2b234"/></g>
-                <g transform="rotate(144 50 50)"><ellipse class="bp" cx="50" cy="24" rx="16" ry="22" fill="#f7a8c4"/></g>
-                <g transform="rotate(216 50 50)"><ellipse class="bp" cx="50" cy="24" rx="16" ry="22" fill="#9b7ed9"/></g>
-                <g transform="rotate(288 50 50)"><ellipse class="bp" cx="50" cy="24" rx="16" ry="22" fill="#e75480"/></g>
-                <circle class="bc" cx="50" cy="50" r="10" fill="#f2b234"/>
-              </svg>
-            </div>
-            <span class="micro">Tap to grow</span>
+      <article class="exp-item">
+        <div class="exp-art" data-pill="view post">
+          <div class="snow-toy" id="snowToy" role="button" tabindex="0" aria-label="The blizzard drive. Activate to make it snow.">
+            <img class="exp-photo" src="images/snowplows-pastel-lavender.webp" alt="Snowplows in a blizzard, softened into pastels">
+            <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+            <span class="micro">Tap to make it snow</span>
           </div>
-          <h3>Bloom, on tap</h3>
-        </article>
+        </div>
+        <h3>The blizzard drive</h3>
+        <p class="exp-note">A little fun emergency.</p>
+      </article>
 
-        <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <img class="exp-photo" src="images/arieslays-zipline.jpg" alt="AriesLays ziplining high above a coastal city, smiling">
-          </div>
-          <h3>Ziplining</h3>
-        </article>
+      <article class="exp-item">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/petal-pond.html?embed" title="Petal Pond" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/petal-pond.html">Petal Pond</a></h3>
+      </article>
 
-        <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <div class="snow-toy" id="snowToy" role="button" tabindex="0" aria-label="The blizzard drive. Activate to make it snow.">
-              <img class="exp-photo" src="images/snowplows-pastel-lavender.webp" alt="Snowplows in a blizzard, softened into pastels">
-              <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
-              <span class="micro">Tap to make it snow</span>
-            </div>
-          </div>
-          <h3>The blizzard drive</h3>
-          <p class="exp-note">A little fun emergency.</p>
-        </article>
-      </div>
+      <article class="exp-item">
+        <div class="exp-art" style="background:#F5F1EB">
+          <iframe src="experiments/interactive-portrait.html" title="Interactive particle portrait. Move your mouse or drag your finger." loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>
+        </div>
+        <h3>Made of little things</h3>
+      </article>
+
+      <article class="exp-item exp-finale">
+        <div class="exp-art">
+          <iframe class="experience-frame" src="experiences/little-memories.html?embed" title="Little Memories" loading="lazy"></iframe>
+        </div>
+        <h3><a href="experiences/little-memories.html">Little Memories</a></h3>
+      </article>
     </div>
   </div>
 </section>
@@ -601,7 +588,7 @@
 <section id="contact">
   <div class="wrap">
     <div class="contact-stage">
-      <svg class="mini-fly" viewBox="0 0 100 80" style="color:#282522" aria-hidden="true"><use href="#butterfly"/></svg>
+      <svg class="mini-fly" viewBox="0 0 100 80" style="color:var(--ink)" aria-hidden="true"><use href="#butterfly"/></svg>
       <p class="sentence" id="about">Beautiful flowers, beautiful everything cute and pink.</p>
       <p class="touch">Get in Touch</p>
       <div class="contact-links">
@@ -645,9 +632,10 @@
   var pill = document.getElementById("cursorPill");
   if (finePointer && !reduceMotion) {
     document.documentElement.classList.add("has-cursor");
-    var mx = -100, my = -100, dx = -100, dy = -100, pillOn = false;
+    var mx = -100, my = -100, dx = -100, dy = -100, pillOn = false, cursorFrame = 0;
     document.addEventListener("mousemove", function(e){
       mx = e.clientX; my = e.clientY;
+      if (!cursorFrame) cursorFrame = requestAnimationFrame(driftCursor);
       if (pillOn) { pill.style.left = mx + "px"; pill.style.top = my + "px"; }
     });
     document.addEventListener("mouseleave", function(){ dot.style.opacity = "0"; });
@@ -662,145 +650,20 @@
         pill.classList.remove("on"); pillOn = false; dot.style.opacity = "1";
       }
     });
-    (function loop(){
+    function driftCursor(){
       dx += (mx - dx) * 0.22; dy += (my - dy) * 0.22;
       dot.style.left = dx + "px"; dot.style.top = dy + "px";
-      requestAnimationFrame(loop);
-    })();
-  }
-
-  /* ---- experiments parallax: right column drifts on scroll ---- */
-  var expGrid = document.getElementById("expGrid");
-  var expRight = document.getElementById("expRight");
-  function parallax(){
-    if (reduceMotion || !expGrid || window.innerWidth <= 760) { if (expRight) expRight.style.transform = ""; return; }
-    var r = expGrid.getBoundingClientRect();
-    var vh = window.innerHeight;
-    if (r.bottom < 0 || r.top > vh) return;
-    var progress = (vh - r.top) / (vh + r.height);
-    var shift = (progress - 0.5) * 48;
-    expRight.style.transform = "translateY(" + shift.toFixed(1) + "px)";
-  }
-  if (!reduceMotion) {
-    window.addEventListener("scroll", function(){ requestAnimationFrame(parallax); }, { passive: true });
-    window.addEventListener("resize", parallax);
-    parallax();
-  }
-
-  /* ---- butterfly garden: tap to release ---- */
-  var garden = document.getElementById("garden");
-  var gardenCount = document.getElementById("gardenCount");
-  var released = 0;
-  /* one butterfly, one flower colour: tulip, sunflower, rose, orchid */
-  var palette = ["#e75480", "#f2b234", "#f7a8c4", "#9b7ed9"];
-  function releaseButterfly(x, y) {
-    var b = document.createElement("div");
-    b.className = "released";
-    var size = 34 + Math.random() * 26;
-    b.style.width = size + "px";
-    b.style.left = (x - size / 2) + "px";
-    b.style.top = (y - size / 2) + "px";
-    b.style.color = palette[released % palette.length];
-    b.innerHTML = '<svg class="flutter" viewBox="0 0 100 80" aria-hidden="true"><use href="#butterfly"/></svg>';
-    garden.appendChild(b);
-    released++;
-    gardenCount.textContent = released + " released";
-    var drift = (Math.random() - 0.5) * 140;
-    var rise = 120 + Math.random() * 120;
-    if (reduceMotion) { setTimeout(function(){ b.remove(); }, 400); return; }
-    b.animate([
-      { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-      { transform: "translate(" + (drift * 0.4) + "px," + (-rise * 0.5) + "px) rotate(" + (drift * 0.1) + "deg)", opacity: 1, offset: 0.55 },
-      { transform: "translate(" + drift + "px," + (-rise) + "px) rotate(" + (drift * 0.16) + "deg)", opacity: 0 }
-    ], { duration: 2600 + Math.random() * 900, easing: "ease-out" }).onfinish = function(){ b.remove(); };
-  }
-  garden.addEventListener("click", function(e){
-    var rect = garden.getBoundingClientRect();
-    releaseButterfly(e.clientX - rect.left, e.clientY - rect.top);
-  });
-  garden.addEventListener("keydown", function(e){
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      var rect = garden.getBoundingClientRect();
-      releaseButterfly(rect.width * (0.3 + Math.random() * 0.4), rect.height * 0.6);
-    }
-  });
-
-  /* ---- petal field: pointer disturbs the petals ---- */
-  var petalField = document.getElementById("petalField");
-  var petalColors = ["#e75480", "#f2b234", "#f7a8c4", "#9b7ed9", "#3e6b4f"];
-  var petals = [];
-  (function buildPetals(){
-    for (var i = 0; i < 26; i++) {
-      var p = document.createElement("div");
-      p.className = "p";
-      var x = 4 + Math.random() * 88, y = 6 + Math.random() * 82;
-      var rot = Math.random() * 360, s = 0.7 + Math.random() * 0.7;
-      p.style.left = x + "%"; p.style.top = y + "%";
-      p.style.color = petalColors[i % petalColors.length];
-      p.dataset.base = "rotate(" + rot.toFixed(0) + "deg) scale(" + s.toFixed(2) + ")";
-      p.style.transform = p.dataset.base;
-      p.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#petal"/></svg>';
-      petalField.appendChild(p);
-      petals.push(p);
-    }
-  })();
-  petalField.addEventListener("pointermove", function(e){
-    var rect = petalField.getBoundingClientRect();
-    var px = e.clientX - rect.left, py = e.clientY - rect.top;
-    petals.forEach(function(p){
-      var r = p.getBoundingClientRect();
-      var cx = r.left - rect.left + r.width / 2, cy = r.top - rect.top + r.height / 2;
-      var dx = cx - px, dy = cy - py, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < 110 && d > 1) {
-        var push = (1 - d / 110) * 46;
-        p.style.transform = p.dataset.base + " translate(" + (dx / d * push).toFixed(1) + "px," + (dy / d * push).toFixed(1) + "px)";
-      } else {
-        p.style.transform = p.dataset.base;
-      }
-    });
-  });
-  petalField.addEventListener("pointerleave", function(){
-    petals.forEach(function(p){ p.style.transform = p.dataset.base; });
-  });
-
-  /* ---- bloom: tap to grow, tap again to close ---- */
-  var bloomField = document.getElementById("bloomField");
-  var bloomSvg = document.getElementById("bloomSvg");
-  function toggleBloom(){ bloomSvg.classList.toggle("open"); }
-  bloomField.addEventListener("click", toggleBloom);
-  bloomField.addEventListener("keydown", function(e){
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleBloom(); }
-  });
-
-  /* ---- chase: the butterfly keeps its distance ---- */
-  var chaseField = document.getElementById("chaseField");
-  var runner = document.getElementById("runner");
-  var rx = 0, ry = 0, settleTimer = null;
-  function moveRunner(px, py){
-    var rect = chaseField.getBoundingClientRect();
-    var cx = rect.width / 2 + rx, cy = rect.height / 2 + ry;
-    var dx = cx - px, dy = cy - py, d = Math.sqrt(dx * dx + dy * dy);
-    if (d < 140 && d > 1) {
-      var hop = 70;
-      rx = Math.max(-rect.width / 2 + 40, Math.min(rect.width / 2 - 40, rx + dx / d * hop));
-      ry = Math.max(-rect.height / 2 + 30, Math.min(rect.height / 2 - 30, ry + dy / d * hop));
-      runner.style.transform = "translate(calc(-50% + " + rx.toFixed(0) + "px), calc(-50% + " + ry.toFixed(0) + "px))";
-      runner.classList.add("fluttering");
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(function(){ runner.classList.remove("fluttering"); }, 600);
+      cursorFrame = Math.hypot(mx - dx, my - dy) > .2 ? requestAnimationFrame(driftCursor) : 0;
     }
   }
-  chaseField.addEventListener("pointermove", function(e){
-    var rect = chaseField.getBoundingClientRect();
-    moveRunner(e.clientX - rect.left, e.clientY - rect.top);
-  });
 
   /* ---- the blizzard drive: tap to make it snow ---- */
   var snowToy = document.getElementById("snowToy");
   var snowCanvas = document.getElementById("snowCanvas");
   var snowCtx = snowCanvas.getContext("2d");
   var flakes = [];
+  var snowFrame = 0;
+  var snowVisible = false;
   function sizeSnow(){
     snowCanvas.width = snowToy.clientWidth;
     snowCanvas.height = snowToy.clientHeight;
@@ -817,6 +680,8 @@
     }
   }
   function snowTick(){
+    snowFrame = 0;
+    if (!snowVisible || document.hidden) return;
     snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
     for (var i = flakes.length - 1; i >= 0; i--) {
       var f = flakes[i];
@@ -828,7 +693,7 @@
       snowCtx.fill();
     }
     if (flakes.length < 12) flakes.push(makeFlake(Math.random() * snowCanvas.width, -6));
-    requestAnimationFrame(snowTick);
+    snowFrame = requestAnimationFrame(snowTick);
   }
   if (!reduceMotion) {
     sizeSnow();
@@ -847,7 +712,18 @@
         snowBurst(rect.width * (0.3 + Math.random() * 0.4), rect.height * 0.5);
       }
     });
-    snowTick();
+    function syncSnow(){
+      if (snowVisible && !document.hidden && !snowFrame) snowFrame = requestAnimationFrame(snowTick);
+      if ((!snowVisible || document.hidden) && snowFrame) {
+        cancelAnimationFrame(snowFrame);
+        snowFrame = 0;
+      }
+    }
+    new IntersectionObserver(function(entries){
+      snowVisible = entries[0].isIntersecting;
+      syncSnow();
+    }).observe(snowToy);
+    document.addEventListener("visibilitychange", syncSnow);
   }
 })();
 </script>
