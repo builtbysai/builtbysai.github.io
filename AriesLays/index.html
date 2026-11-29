@@ -254,15 +254,6 @@
   }
   .petals .p svg{width:100%;height:100%;display:block}
 
-  /* colour field (tap to cycle) */
-  .colour{position:absolute;inset:0;transition:background .45s ease}
-  .colour svg{position:absolute;left:50%;top:46%;width:110px;height:110px;transform:translate(-50%,-50%)}
-  .colour .dots{
-    position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:10px;
-  }
-  .colour .dots i{width:9px;height:9px;border-radius:50%;background:rgba(40,37,34,.28);display:block}
-  .colour .dots i.on{background:var(--ink)}
-
   /* bloom (tap to grow) */
   .bloom-field{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   .bloom-field svg{width:230px;height:230px;display:block}
@@ -526,14 +517,10 @@
         </article>
 
         <article class="exp-item">
-          <div class="exp-art" data-pill="view post">
-            <div class="colour" id="colourField" role="button" tabindex="0" aria-label="Colour field. Activate to change the colour.">
-              <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#petal-mark"/></svg>
-              <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-            </div>
-            <span class="micro">Tap to change</span>
+          <div class="exp-art" style="background:#222">
+            <iframe src="experiments/interactive-portrait.html" title="Interactive particle portrait. Move your mouse or drag your finger." loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>
           </div>
-          <h3>Four colours, one field</h3>
+          <h3>Made of little things</h3>
         </article>
 
         <article class="exp-item">
@@ -768,24 +755,6 @@
   });
   petalField.addEventListener("pointerleave", function(){
     petals.forEach(function(p){ p.style.transform = p.dataset.base; });
-  });
-
-  /* ---- colour field: tap to cycle the four colours ---- */
-  var colourField = document.getElementById("colourField");
-  var colourDots = colourField.querySelectorAll(".dots i");
-  var colourIndex = 0;
-  function applyColour(){
-    colourField.style.background = palette[colourIndex];
-    colourDots.forEach(function(d, i){ d.classList.toggle("on", i === colourIndex); });
-  }
-  function cycleColour(){
-    colourIndex = (colourIndex + 1) % palette.length;
-    applyColour();
-  }
-  colourField.style.background = palette[0];
-  colourField.addEventListener("click", cycleColour);
-  colourField.addEventListener("keydown", function(e){
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleColour(); }
   });
 
   /* ---- bloom: tap to grow, tap again to close ---- */
