@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Malaya — butterflies &amp; blooms</title>
 <meta name="description" content="Malaya loves butterflies and cute things. Beautiful flowers, beautiful everything cute and pink.">
-<!-- malaya-kiira-remake-v3 -->
+<!-- malaya-kiira-remake-v4 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -14,7 +14,9 @@
      one warm-cream page, ink display serif, mono micro-labels,
      navy dot cursor + navy hover pill, no script face, no marquee,
      no rounded corners, no shadows, no buttons.
-     The flowers live in the palette and the cut-out shapes, never in a list. */
+     v4: the flowers are real photographs, cut out transparent and
+     placed like kiira's lilies; the cuteness is in the imagery and
+     one slow flutter, not in the layout language. */
   :root{
     --paper:#f5f1eb;
     --paper-soft:#fbf8f1;
@@ -88,6 +90,7 @@
     font-family:"Petrona",Georgia,serif;font-size:20px;font-weight:500;
     text-decoration:none;letter-spacing:.01em;
   }
+  .wordmark .dot{color:var(--tulip)}
   nav ul{display:flex;gap:35px;list-style:none}
   nav ul a{
     font-family:"Courier Prime",ui-monospace,monospace;font-size:14px;letter-spacing:.18em;
@@ -122,23 +125,27 @@
   .hero .caption{
     margin-top:34px;font-size:15px;color:var(--muted);
   }
-  /* flat cut-outs overlapping the type, still, like kiira's lilies */
+  .hero-dots{display:flex;justify-content:center;gap:10px;margin-top:26px}
+  .hero-dots i{width:9px;height:9px;border-radius:50%;display:block}
+  /* real photo cut-outs overlapping the type, like kiira's lilies.
+     Transparent PNGs, so they sit on the cream with no seams. */
   .cutout{position:absolute;z-index:3;pointer-events:none}
-  .cutout.behind{z-index:1}
-  .cutout svg{display:block;width:100%;height:auto}
-  .cut-pink{width:118px;left:6%;top:16%;transform:rotate(-14deg)}
-  .cut-gold{width:96px;right:7%;top:58%;transform:rotate(10deg)}
-  .cut-orchid{width:82px;right:16%;top:12%;transform:rotate(24deg)}
-  .cut-leaf{width:128px;left:10%;bottom:10%;transform:rotate(-8deg)}
-  .cut-rose{width:64px;right:24%;bottom:14%;transform:rotate(18deg)}
-  .cut-fly{width:44px;left:22%;top:26%;transform:rotate(-10deg)}
+  .cutout img{display:block;width:100%;height:auto}
+  .cut-butterfly{width:270px;right:3%;top:11%;transform:rotate(6deg)}
+  .cut-butterfly img{animation:hero-flutter 3.4s ease-in-out infinite;transform-origin:50% 60%}
+  .cut-bouquet{width:190px;left:2%;top:13%;transform:rotate(-7deg)}
+  .cut-sunflower{width:240px;right:5%;bottom:7%;transform:rotate(8deg)}
+  @keyframes hero-flutter{
+    0%,100%{transform:translateY(0) scaleX(1)}
+    30%{transform:translateY(-7px) scaleX(.94)}
+    55%{transform:translateY(0) scaleX(1)}
+    80%{transform:translateY(-4px) scaleX(.96)}
+  }
   @media (max-width:760px){
     .hero .intro{font-size:22px}
-    .cut-pink{width:72px;left:2%;top:14%}
-    .cut-gold{width:58px;right:3%;top:62%}
-    .cut-orchid{width:52px;right:10%;top:10%}
-    .cut-leaf{width:76px;left:4%;bottom:8%}
-    .cut-rose,.cut-fly{display:none}
+    .cut-butterfly{width:125px;right:1%;top:9%}
+    .cut-sunflower{width:140px;right:2%;bottom:5%}
+    .cut-bouquet{display:none}
   }
 
   /* ---------- sections: slow, airy rhythm ---------- */
@@ -155,7 +162,11 @@
   .work-item{margin-bottom:200px}
   .work-item:last-child{margin-bottom:0}
   .work-art{position:relative;aspect-ratio:1030/560;overflow:hidden}
-  .work-art svg{width:100%;height:100%;display:block}
+  /* flat colour field, one photo cut-out centred on it — kiira's form */
+  .work-art img{
+    position:absolute;inset:0;margin:auto;
+    max-width:86%;max-height:94%;object-fit:contain;
+  }
   .work-caption{margin-top:26px}
   .work-caption h3{
     font-family:"Petrona",Georgia,serif;font-weight:400;
@@ -286,7 +297,7 @@
   }
   .contact-stage .touch{
     margin-top:44px;font-family:"Courier Prime",ui-monospace,monospace;
-    font-size:13px;letter-spacing:.3em;text-transform:uppercase;
+    font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--tulip);
   }
   .contact-links{margin-top:26px}
   .contact-links span{
@@ -294,6 +305,8 @@
     font-size:14px;letter-spacing:.22em;text-transform:uppercase;line-height:28px;
   }
   .contact-links span i{font-style:normal;color:var(--muted);letter-spacing:.12em;font-size:12px}
+  .contact-links a{color:inherit;text-decoration:none}
+  .contact-links a:hover{text-decoration:underline;text-underline-offset:4px}
   /* tilted polaroid, left */
   .polaroid{
     position:absolute;left:-30px;top:30px;width:190px;
@@ -303,10 +316,13 @@
   .polaroid .frame{
     aspect-ratio:190/204;background:var(--paper);
     display:flex;align-items:center;justify-content:center;position:relative;
+    overflow:hidden;
   }
-  .polaroid .frame svg{width:52px;height:42px}
+  .polaroid .frame img{
+    width:100%;height:100%;object-fit:cover;object-position:28% 30%;display:block;
+  }
   .polaroid .stamp{
-    position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-18deg);
+    position:absolute;left:50%;bottom:10px;transform:translate(-50%,0) rotate(-6deg);
     font-family:"Courier Prime",ui-monospace,monospace;font-size:11px;letter-spacing:.2em;
     color:var(--navy);border:1.5px solid var(--navy);border-radius:3px;
     padding:5px 9px;text-transform:uppercase;white-space:nowrap;background:rgba(245,241,235,.75);
@@ -316,15 +332,13 @@
     font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
     text-align:center;
   }
-  /* scattered cut-outs, right */
+  /* one photo cut-out by the footer links */
   .foot-cut{position:absolute;pointer-events:none}
-  .foot-cut svg{display:block;width:100%;height:auto}
-  .foot-fly{width:40px;right:8%;top:60px;transform:rotate(12deg)}
-  .foot-flower{width:58px;right:2%;top:190px;transform:rotate(-10deg)}
-  .foot-leaf{width:74px;right:14%;top:300px;transform:rotate(8deg)}
+  .foot-cut img{display:block;width:100%;height:auto}
+  .foot-photo{width:160px;right:2%;top:150px;transform:rotate(-8deg)}
   @media (max-width:900px){
     .polaroid{position:static;transform:rotate(-4deg);margin:56px auto 0}
-    .foot-fly,.foot-flower,.foot-leaf{display:none}
+    .foot-photo{display:none}
   }
   @media (max-width:760px){
     #contact{padding-top:170px}
@@ -404,7 +418,7 @@
 
 <nav>
   <div class="wrap">
-    <a class="wordmark" href="#top">M.</a>
+    <a class="wordmark" href="#top">M<span class="dot">.</span></a>
     <ul>
       <li><a href="#work">Work</a></li>
       <li><a href="#play">Play</a></li>
@@ -415,16 +429,14 @@
 </nav>
 
 <header class="hero" id="top">
-  <div class="cutout cut-pink" aria-hidden="true"><svg viewBox="0 0 100 100" style="color:#e75480"><use href="#petal"/></svg></div>
-  <div class="cutout cut-gold behind" aria-hidden="true"><svg viewBox="0 0 100 100" style="color:#f2b234"><use href="#petal"/></svg></div>
-  <div class="cutout cut-orchid behind" aria-hidden="true"><svg viewBox="0 0 100 100" style="color:#9b7ed9"><use href="#petal"/></svg></div>
-  <div class="cutout cut-leaf" aria-hidden="true"><svg viewBox="0 0 100 60" style="color:#3e6b4f"><use href="#leaf"/></svg></div>
-  <div class="cutout cut-rose behind" aria-hidden="true"><svg viewBox="0 0 100 100" style="color:#f7a8c4"><use href="#petal"/></svg></div>
-  <div class="cutout cut-fly" aria-hidden="true"><svg viewBox="0 0 100 80" style="color:#282522"><use href="#butterfly"/></svg></div>
+  <div class="cutout cut-butterfly" aria-hidden="true"><img src="images/butterfly-pink.png" alt=""></div>
+  <div class="cutout cut-bouquet" aria-hidden="true"><img src="images/flowers-combo.png" alt=""></div>
+  <div class="cutout cut-sunflower" aria-hidden="true"><img src="images/sunflower-tulips.png" alt=""></div>
   <div class="hero-inner">
     <p class="intro">Hi, I&rsquo;m Malaya</p>
     <h1>Butterfl<span class="i-mark">i<svg viewBox="0 0 100 80" aria-hidden="true"><use href="#butterfly"/></svg></span>es<span class="l2">&amp; Blooms</span></h1>
     <p class="caption">Lover of butterflies and cute things.</p>
+    <div class="hero-dots" aria-hidden="true"><i style="background:#e75480"></i><i style="background:#f2b234"></i><i style="background:#f7a8c4"></i><i style="background:#9b7ed9"></i></div>
   </div>
 </header>
 
@@ -435,11 +447,8 @@
     </div>
 
     <article class="work-item">
-      <div class="work-art" data-pill="view project">
-        <svg viewBox="0 0 1030 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="1030" height="560" fill="#f6e7d8"/>
-          <use href="#butterfly" x="415" y="200" width="200" height="160" color="#e75480"/>
-        </svg>
+      <div class="work-art" data-pill="view project" style="background:#f6e7d8">
+        <img src="images/flowers-combo.png" alt="A bouquet of pink tulips, sunflowers, pink roses and white orchids">
       </div>
       <div class="work-caption">
         <h3><em>your project here</em> &mdash; a title, one line about it, and a photo when you&rsquo;re ready.</h3>
@@ -452,11 +461,8 @@
     </article>
 
     <article class="work-item">
-      <div class="work-art" data-pill="view project">
-        <svg viewBox="0 0 1030 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="1030" height="560" fill="#f8e7bd"/>
-          <use href="#petal-mark" x="405" y="170" width="220" height="220"/>
-        </svg>
+      <div class="work-art" data-pill="view project" style="background:#fbe9ee">
+        <img src="images/butterfly-pink.png" alt="A pink butterfly with its wings spread">
       </div>
       <div class="work-caption">
         <h3><em>your project here</em> &mdash; a title, one line about it, and a photo when you&rsquo;re ready.</h3>
@@ -469,11 +475,8 @@
     </article>
 
     <article class="work-item">
-      <div class="work-art" data-pill="view project">
-        <svg viewBox="0 0 1030 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="1030" height="560" fill="#e9e2f6"/>
-          <use href="#bloom" x="415" y="170" width="200" height="200" color="#f2b234"/>
-        </svg>
+      <div class="work-art" data-pill="view project" style="background:#f8e7bd">
+        <img src="images/sunflower-tulips.png" alt="A golden sunflower with pink tulips">
       </div>
       <div class="work-caption">
         <h3><em>your project here</em> &mdash; a title, one line about it, and a photo when you&rsquo;re ready.</h3>
@@ -583,20 +586,18 @@
       <p class="sentence" id="about">Beautiful flowers, beautiful everything cute and pink.</p>
       <p class="touch">Get in Touch</p>
       <div class="contact-links">
-        <span>Instagram <i>&mdash; waiting</i></span>
+        <span><a href="https://www.instagram.com/malayaholm29">Instagram &mdash; @malayaholm29</a></span>
         <span>Email <i>&mdash; waiting</i></span>
         <span>More <i>&mdash; coming soon</i></span>
       </div>
       <figure class="polaroid">
         <div class="frame">
-          <svg viewBox="0 0 100 80" style="color:#e75480" aria-hidden="true"><use href="#butterfly"/></svg>
-          <span class="stamp">Photo &mdash; waiting</span>
+          <img src="images/malaya.jpg" alt="Malaya">
+          <span class="stamp">@malayaholm29</span>
         </div>
         <figcaption>Malaya</figcaption>
       </figure>
-      <div class="foot-cut foot-fly" aria-hidden="true"><svg viewBox="0 0 100 80" style="color:#282522"><use href="#butterfly"/></svg></div>
-      <div class="foot-cut foot-flower" aria-hidden="true"><svg viewBox="0 0 100 100" style="color:#f7a8c4"><use href="#petal"/></svg></div>
-      <div class="foot-cut foot-leaf" aria-hidden="true"><svg viewBox="0 0 100 60" style="color:#3e6b4f"><use href="#leaf"/></svg></div>
+      <div class="foot-cut foot-photo" aria-hidden="true"><img src="images/butterfly-rose.png" alt=""></div>
     </div>
   </div>
   <div class="bottom-bar">
