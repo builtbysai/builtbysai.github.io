@@ -34,6 +34,7 @@
     --orchid:#9b7ed9;
     --leaf:#3e6b4f;
     --max:1030px;
+    --site-nav-height:65px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -79,7 +80,7 @@
   }
   nav .wrap{
     display:flex;align-items:center;justify-content:space-between;
-    height:64px;
+    height:calc(var(--site-nav-height) - 1px);
   }
   .wordmark{
     font-family:"Petrona",Georgia,serif;font-size:20px;font-weight:500;
@@ -309,7 +310,7 @@
   }
 </style>
 <link rel="stylesheet" href="site-theme.css?v=audit">
-<link rel="stylesheet" href="site-utilities.css?v=audit">
+<link rel="stylesheet" href="site-utilities.css?v=mobile-scroll">
 <script type="module" src="glasswing-theme-picker.js"></script>
 <script type="module" src="site-audio.js?v=glasswing"></script>
 <script type="module" src="experiences/portrait.js"></script>
@@ -386,38 +387,39 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
-  <div class="site-utilities">
-    <glasswing-theme-picker></glasswing-theme-picker>
-    <details class="site-sound">
-      <summary class="utility-trigger" aria-expanded="false" aria-controls="sound-mixer">
-        <span class="sound-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>Sound</span>
-      </summary>
-      <div class="utility-popover sound-panel" id="sound-mixer" role="region" aria-labelledby="mixer-title">
-        <div class="utility-content">
-          <header class="utility-heading">
-            <h2 id="mixer-title">Sound</h2>
-            <button class="master-mute" type="button" aria-pressed="false" aria-label="Master mute">Mute all</button>
-          </header>
-          <button type="button" class="sound-resume utility-link" hidden>Resume saved sound</button>
-          <div class="sound-channel">
-            <label for="music-level">Music</label>
-            <output for="music-level" aria-hidden="true">37%</output>
-            <input id="music-level" data-level="music" type="range" min="0" max="100" value="37" aria-label="Music volume">
-            <button type="button" data-toggle="music" aria-label="Music playback" aria-pressed="false">Off</button>
-          </div>
-          <div class="sound-channel">
-            <label for="ambience-level">Ambience</label>
-            <output for="ambience-level" aria-hidden="true">30%</output>
-            <input id="ambience-level" data-level="ambience" type="range" min="0" max="100" value="30" aria-label="Ambient volume">
-            <button type="button" data-toggle="ambience" aria-label="Ambient playback" aria-pressed="false">Off</button>
-          </div>
-          <p class="sound-message" role="status"></p>
-        </div>
-      </div>
-    </details>
-  </div>
 </nav>
+
+<div class="site-utilities">
+  <glasswing-theme-picker></glasswing-theme-picker>
+  <details class="site-sound">
+    <summary class="utility-trigger" aria-expanded="false" aria-controls="sound-mixer">
+      <span class="sound-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Sound</span>
+    </summary>
+    <div class="utility-popover sound-panel" id="sound-mixer" role="region" aria-labelledby="mixer-title">
+      <div class="utility-content">
+        <header class="utility-heading">
+          <h2 id="mixer-title">Sound</h2>
+          <button class="master-mute" type="button" aria-pressed="false" aria-label="Master mute">Mute all</button>
+        </header>
+        <button type="button" class="sound-resume utility-link" hidden>Resume saved sound</button>
+        <div class="sound-channel">
+          <label for="music-level">Music</label>
+          <output for="music-level" aria-hidden="true">37%</output>
+          <input id="music-level" data-level="music" type="range" min="0" max="100" value="37" aria-label="Music volume">
+          <button type="button" data-toggle="music" aria-label="Music playback" aria-pressed="false">Off</button>
+        </div>
+        <div class="sound-channel">
+          <label for="ambience-level">Ambience</label>
+          <output for="ambience-level" aria-hidden="true">30%</output>
+          <input id="ambience-level" data-level="ambience" type="range" min="0" max="100" value="30" aria-label="Ambient volume">
+          <button type="button" data-toggle="ambience" aria-label="Ambient playback" aria-pressed="false">Off</button>
+        </div>
+        <p class="sound-message" role="status"></p>
+      </div>
+    </div>
+  </details>
+</div>
 
 <header class="hero" id="top">
   <div class="cutout cut-butterfly" aria-hidden="true"><img src="images/butterfly-pink.png" alt=""></div>
