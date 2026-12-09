@@ -103,7 +103,7 @@ function makeMedusa(i, total){
   };
   // spots scattered over the dome surface (u across -1..1, v crown..rim)
   if(spotted){
-    const total=340;
+    const total=520;
     for(let s=0;s<total;s++){
       const u=(rng()*2-1);
       const v=Math.pow(rng(),0.8);
@@ -111,10 +111,10 @@ function makeMedusa(i, total){
       m.spots.push({u: u*0.96, v, s: 0.45+rng()*0.75});
     }
   }
-  const nArms = spotted?4:5;
-  for(let a=0;a<nArms;a++) m.arms.push({ch:makeChain(16, R*0.17), off:(a/(nArms-1)-0.5)*1.1, ph:rng()*TAU, wid:0.6+rng()*0.6});
+  const nArms = spotted?6:7;
+  for(let a=0;a<nArms;a++) m.arms.push({ch:makeChain(17, R*0.17), off:(a/(nArms-1)-0.5)*1.0, ph:rng()*TAU, wid:0.7+rng()*0.7});
   const nT = 14+Math.floor(rng()*6);
-  for(let tI=0;tI<nT;tI++) m.tents.push({ch:makeChain(22, R*0.16), off:(tI/(nT-1)-0.5)*1.9, ph:rng()*TAU});
+  for(let tI=0;tI<nT;tI++) m.tents.push({ch:makeChain(26, R*0.17), off:(tI/(nT-1)-0.5)*1.9, ph:rng()*TAU});
   return m;
 }
 
@@ -122,22 +122,31 @@ let medusae=[];
 function buildBloom(){
   rng=mulberry32(SEED);
   medusae=[];
-  const N=8;
-  for(let i=0;i<N;i++){
-    const m=makeMedusa(i,N);
-    // diagonal cascade filling the frame, some cropped at edges
-    const f=i/(N-1);
-    m.x=0.12+f*0.76+(rng()-0.5)*0.22;
-    m.y=1.02-f*0.95+(rng()-0.5)*0.24;
-    m.R=(0.15+rng()*0.11)*m.depth;
-    medusae.push(m);
-  }
-  // two large foreground specimens, cropped by the frame
-  for(let k=0;k<2;k++){
-    const m=makeMedusa(k+1,N);
-    m.depth=1.45; m.alpha=1.0;
-    m.R=0.30+rng()*0.05;
-    m.x=k===0?0.16:0.88; m.y=k===0?0.86:0.14;
+  // hand-placed cascade echoing the reference: separated, readable specimens
+  const spots=[
+    {x:0.30,y:0.16,R:0.20,sp:false,tilt:-0.15},
+    {x:0.72,y:0.34,R:0.19,sp:false,tilt:0.75},
+    {x:0.34,y:0.58,R:0.21,sp:false,tilt:-0.35},
+    {x:0.78,y:0.70,R:0.16,sp:true, tilt:0.45},
+    {x:0.22,y:0.88,R:0.15,sp:true, tilt:-0.6},
+    {x:0.62,y:0.10,R:0.13,sp:true, tilt:0.3},
+    {x:0.90,y:0.52,R:0.12,sp:false,tilt:0.9},
+    {x:0.08,y:0.42,R:0.11,sp:true, tilt:-0.8}
+  ];
+  for(let i=0;i<spots.length;i++){
+    const s=spots[i];
+    const m=makeMedusa(i,spots.length);
+    m.spotted=s.sp;
+    if(s.sp && m.spots.length===0){
+      for(let k=0;k<520;k++){
+        const u=rng()*2-1, v=Math.pow(rng(),0.8);
+        if(Math.abs(u)>Math.sqrt(1-Math.pow(1-v,2))+0.15) continue;
+        m.spots.push({u:u*0.96,v,s:0.45+rng()*0.75});
+      }
+    }
+    if(!s.sp) m.spots=[];
+    m.x=s.x; m.y=s.y; m.R=s.R*(0.8+m.depth*0.25);
+    m.tilt=s.tilt; m.heading=-Math.PI/2+s.tilt*0.55;
     medusae.push(m);
   }
   medusae.sort((a,b)=>a.depth-b.depth);
@@ -189,9 +198,9 @@ function step(dt){
     const px=-by, py=bx; // perpendicular
     const flow=(x,y)=>flowAt(x,y,simTime);
     for(const arm of m.arms){
-      const ox=ax+px*arm.off*m.R*0.5 - bx*m.R*0.25;
-      const oy=ay+py*arm.off*m.R*0.5 - by*m.R*0.25;
-      stepChain(arm.ch, ox, oy, flow, dt, 1.6);
+      const ox=ax+px*arm.off*m.R*0.45 - bx*m.R*0.42;
+      const oy=ay+py*arm.off*m.R*0.45 - by*m.R*0.42;
+      stepChain(arm.ch, ox, oy, flow, dt, 1.05);
     }
     for(const tn of m.tents){
       const ox=ax+px*tn.off*m.R*0.92 - bx*m.R*0.1;
@@ -207,7 +216,7 @@ function step(dt){
 function bellGeom(m, pulse){
   const contract = 1 - pulse*0.14;
   const lift = 1 + pulse*0.18;
-  return { w: m.R*contract, h: m.R*0.64*lift, rimOpen: 0.20 + pulse*0.07 };
+  return { w: m.R*contract, h: m.R*0.72*lift, rimOpen: 0.32 + pulse*0.07 };
 }
 function bellLocal(m, u, v, g){
   // point on dome surface: u -1..1 across, v 0 crown .. 1 rim
@@ -228,7 +237,7 @@ function drawMedusa(m, t){
   const X=x=>x*W, Y=y=>y*H;
   const g=bellGeom(m,pulse);
   ctx.save();
-  ctx.globalCompositeOperation='lighter';
+  ctx.globalCompositeOperation='source-over';
   ctx.lineCap='round';
 
   /* tentacles */
@@ -240,7 +249,7 @@ function drawMedusa(m, t){
       const sway=Math.sin(t*0.9+tn.ph+i*0.5)*0.004*(i/p.length);
       ctx.lineTo(X(p[i].x+sway),Y(p[i].y));
     }
-    ctx.strokeStyle=`rgba(${IVORY},${0.20*A})`;
+    ctx.strokeStyle=`rgba(${IVORY},${0.30*A})`;
     ctx.lineWidth=Math.max(1, W*0.0011*m.depth);
     ctx.stroke();
   }
@@ -248,12 +257,12 @@ function drawMedusa(m, t){
   /* oral arms: broad frilled ribbons */
   for(const arm of m.arms){
     const p=arm.ch.pts;
-    const w0=m.R*0.42*arm.wid;
+    const w0=m.R*0.30*arm.wid;
     const edge=(side)=>{
       ctx.beginPath();
       for(let i=0;i<p.length;i++){
         const f=i/(p.length-1);
-        const frill=1+Math.sin(f*14+arm.ph+t*1.6)*0.45;
+        const frill=1+Math.sin(f*20+arm.ph+t*1.6)*0.55;
         const wdt=w0*(1-f*0.5)*frill;
         const dx=p[Math.min(i+1,p.length-1)].x-p[Math.max(i-1,0)].x;
         const dy=p[Math.min(i+1,p.length-1)].y-p[Math.max(i-1,0)].y;
@@ -271,7 +280,7 @@ function drawMedusa(m, t){
     edge(1);
     for(let i=p.length-1;i>=0;i--){
       const f=i/(p.length-1);
-      const frill=1+Math.sin(f*14+arm.ph+t*1.6+1.7)*0.45;
+      const frill=1+Math.sin(f*20+arm.ph+t*1.6+1.7)*0.55;
       const wdt=w0*(1-f*0.5)*frill;
       const dx=p[Math.min(i+1,p.length-1)].x-p[Math.max(i-1,0)].x;
       const dy=p[Math.min(i+1,p.length-1)].y-p[Math.max(i-1,0)].y;
@@ -286,10 +295,10 @@ function drawMedusa(m, t){
       }
     }
     ctx.closePath();
-    ctx.globalCompositeOperation='lighter';
-    ctx.fillStyle=`rgba(${IVORY},${0.085*A})`;
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle=`rgba(${IVORY},${0.16*A})`;
     ctx.fill();
-    ctx.strokeStyle=`rgba(255,248,232,${0.16*A})`;
+    ctx.strokeStyle=`rgba(255,248,232,${0.22*A})`;
     ctx.lineWidth=Math.max(1,W*0.0011);
     ctx.stroke();
     // bright frilled centre line
@@ -344,13 +353,6 @@ function drawMedusa(m, t){
     }
     ctx.closePath();
   }
-  /* soft glow pass */
-  bellPath();
-  ctx.shadowColor=`rgba(246,238,220,${0.5*A})`;
-  ctx.shadowBlur=W*0.02*m.depth;
-  ctx.fillStyle=`rgba(${IVORY},${0.06*A})`;
-  ctx.fill();
-  ctx.shadowBlur=0;
 
   /* body gradient */
   bellPath();
@@ -361,13 +363,20 @@ function drawMedusa(m, t){
     grad.addColorStop(0.85,`rgba(${IVORY},${0.20*A})`);
     grad.addColorStop(1,`rgba(${IVORY},${0.30*A})`);
   }else{
-    grad.addColorStop(0,`rgba(255,250,238,${0.46*A})`);
-    grad.addColorStop(0.5,`rgba(${IVORY},${0.26*A})`);
+    grad.addColorStop(0,`rgba(255,250,238,${0.44*A})`);
+    grad.addColorStop(0.5,`rgba(${IVORY},${0.20*A})`);
     grad.addColorStop(0.85,`rgba(${IVORY},${0.16*A})`);
     grad.addColorStop(1,`rgba(${IVORY},${0.28*A})`);
   }
   ctx.fillStyle=grad; ctx.fill();
-  ctx.globalCompositeOperation='lighter';
+  // inner dome layer (volume)
+  ctx.save();
+  ctx.translate(X(m.x),Y(m.y)); ctx.scale(0.8,0.8); ctx.translate(-X(m.x),-Y(m.y));
+  bellPath();
+  ctx.fillStyle=`rgba(255,250,238,${0.10*A})`;
+  ctx.fill();
+  ctx.restore();
+  ctx.globalCompositeOperation='source-over';
   // rim light band
   ctx.beginPath();
   for(let s=0;s<=N;s++){
@@ -389,19 +398,21 @@ function drawMedusa(m, t){
   // cavity shading under rim
   const cav=ctx.createLinearGradient(X(rimC.x),Y(rimC.y)-m.R*H*0.1,X(rimC.x),Y(rimC.y)+m.R*H*0.5);
   cav.addColorStop(0,'rgba(0,0,0,0)');
-  cav.addColorStop(1,`rgba(8,7,6,${0.5*A})`);
+  cav.addColorStop(1,`rgba(8,7,6,${0.68*A})`);
   ctx.fillStyle=cav; ctx.fillRect(0,0,W,H);
-  const canals=m.spotted?34:48;
+  const canals=m.spotted?30:44;
   for(let cI=0;cI<canals;cI++){
     const u=-1+2*cI/(canals-1);
+    const rimY=g.h*0.62 + Math.sqrt(Math.max(0,1-u*u))*g.h*g.rimOpen;
     ctx.beginPath();
-    for(let sI=0;sI<=12;sI++){
-      const v=0.30+0.70*(sI/12);
-      const wob=Math.sin(v*8+cI*1.7+t*0.5)*0.03*v;
-      const pt=bellStage(m, ...Object.values(bellLocal(m, clamp(u+wob,-1,1), v, g)));
+    for(let sI=0;sI<=10;sI++){
+      const v=sI/10;
+      const lx=u*g.w*v + Math.sin(v*7+cI*1.7+t*0.5)*m.R*0.02*v;
+      const ly=lerp(g.h*0.30, rimY, v);
+      const pt=bellStage(m,lx,ly);
       if(sI===0)ctx.moveTo(X(pt.x),Y(pt.y)); else ctx.lineTo(X(pt.x),Y(pt.y));
     }
-    ctx.strokeStyle=`rgba(${IVORY},${(m.spotted?0.05:0.07)*A})`;
+    ctx.strokeStyle=`rgba(${IVORY},${(m.spotted?0.10:0.24)*A})`;
     ctx.lineWidth=Math.max(1,W*0.0009);
     ctx.stroke();
   }
@@ -411,12 +422,24 @@ function drawMedusa(m, t){
   mg2.addColorStop(1,'rgba(255,250,238,0)');
   ctx.fillStyle=mg2; ctx.fillRect(0,0,W,H);
   ctx.restore();
+  // manubrium column hanging from bell centre
+  const colTop=bellStage(m,0,g.h*0.1), colBot=bellStage(m,0,g.h*0.95);
+  const colW=m.R*0.16;
+  const bx2=Math.cos(m.heading), by2=Math.sin(m.heading), px2=-by2, py2=bx2;
+  ctx.beginPath();
+  ctx.moveTo(X(colTop.x-px2*colW),Y(colTop.y-py2*colW));
+  ctx.lineTo(X(colTop.x+px2*colW),Y(colTop.y+py2*colW));
+  ctx.lineTo(X(colBot.x+px2*colW*0.55),Y(colBot.y+py2*colW*0.55));
+  ctx.lineTo(X(colBot.x-px2*colW*0.55),Y(colBot.y-py2*colW*0.55));
+  ctx.closePath();
+  ctx.fillStyle=`rgba(255,248,232,${0.12*A})`;
+  ctx.fill();
 
   /* spots over the dome */
   if(m.spotted){
     for(const sp of m.spots){
       const pt=bellStage(m, ...Object.values(bellLocal(m, sp.u, sp.v, g)));
-      const r=m.R*W*0.020*sp.s*(0.55+sp.v*0.8);
+      const r=m.R*W*0.014*sp.s*(0.5+sp.v*0.75);
       ctx.beginPath();
       ctx.arc(X(pt.x),Y(pt.y),Math.max(0.8,r),0,TAU);
       ctx.fillStyle=`rgba(248,242,228,${0.9*A})`;
@@ -435,7 +458,7 @@ function drawMedusa(m, t){
     const ex=base.x-bx*(m.R*0.07+wob), ey=base.y-by*(m.R*0.07+wob);
     if(s===0)ctx.moveTo(X(ex),Y(ey)); else ctx.lineTo(X(ex),Y(ey));
   }
-  ctx.strokeStyle=`rgba(${IVORY},${0.4*A})`;
+  ctx.strokeStyle=`rgba(255,248,232,${0.55*A})`;
   ctx.lineWidth=Math.max(1,W*0.0013);
   ctx.stroke();
 
@@ -456,10 +479,11 @@ function draw(t){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.globalCompositeOperation='source-over';
   ctx.drawImage(scene,0,0);
-  ctx.globalAlpha=0.6;
-  ctx.filter=`blur(${Math.max(1,W*0.0028)}px)`;
-  ctx.drawImage(scene,0,0);
-  ctx.filter='none'; ctx.globalAlpha=1;
+  // soft-focus pass: half-res round trip (cheap blur)
+  ctx.globalAlpha=0.35;
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(scene,0,0,W,H, -W*0.004,-H*0.004, W*1.008, H*1.008);
+  ctx.globalAlpha=1;
   // vignette
   const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.55)');
