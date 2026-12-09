@@ -94,9 +94,10 @@ function makeMedusa(i, total){
     vx:0, vy:0,
     heading: -Math.PI/2 + (rng()-0.5)*0.9,        // mostly upward, tilted
     tilt: (rng()-0.5)*0.7,
-    pulsePeriod: 2.1 + rng()*1.3,
+    pulsePeriod: 3.5 - depth*0.55 + rng()*0.5,
     pulsePhase: rng(),
     driftPhase: rng()*TAU,
+    rotPhase: rng()*TAU, rotSpeed: (0.05+rng()*0.06)*(rng()<0.5?-1:1),
     wobble: 0.5+rng(),
     spots: [], arms: [], tents: [],
     alpha: 0.55 + depth*0.4
@@ -156,8 +157,8 @@ function buildBloom(){
 let stir={x:0,y:0,vx:0,vy:0,active:false,decay:0};
 function flowAt(x,y,t){
   const s=2.2;
-  let fx=(fbm(x*s+ t*0.03, y*s)-0.5)*0.55 + 0.10;         // gentle rightward stream
-  let fy=(fbm(x*s+7.3, y*s+ t*0.025)-0.5)*0.4 - 0.05;
+  let fx=(fbm(x*s+ t*0.03, y*s)-0.5)*0.5 - 0.07 - Math.max(0,0.4-y)*0.35; // leftward stream, stronger up top
+  let fy=(fbm(x*s+7.3, y*s+ t*0.025)-0.5)*0.35 + 0.02;
   if(stir.decay>0.01){
     const dx=x-stir.x, dy=y-stir.y, d2=dx*dx+dy*dy;
     const fall=Math.exp(-d2*18)*stir.decay;
@@ -173,11 +174,12 @@ function step(dt){
   stir.decay*=Math.pow(0.35,dt);
   for(const m of medusae){
     m.pulsePhase+=dt/m.pulsePeriod;
+    m.rotPhase+=dt*m.rotSpeed;
     const ph=m.pulsePhase%1;
-    // jet impulse during contraction (ph 0..0.28), then glide
-    const jet = ph<0.28 ? Math.sin(ph/0.28*Math.PI) : 0;
+    // jet impulse during contraction (ph 0..0.35), then glide
+    const jet = ph<0.35 ? Math.sin(ph/0.35*Math.PI) : 0;
     const hx=Math.cos(m.heading), hy=Math.sin(m.heading);
-    m.vx+=hx*jet*dt*0.16; m.vy+=hy*jet*dt*0.16;
+    m.vx+=hx*jet*dt*0.10; m.vy+=hy*jet*dt*0.10;
     if(jet<0.05) m.vy+=dt*0.010;                 // sink between pulses
     const f=flowAt(m.x,m.y,simTime);
     m.vx+=f.x*dt*0.05; m.vy+=f.y*dt*0.05;
@@ -214,9 +216,11 @@ function step(dt){
 /* Bell as a 2.5D side-view dome: silhouette profile + rim ellipse + cavity.
    Local frame: u across (-1..1), v down from crown (0) to rim (1). */
 function bellGeom(m, pulse){
-  const contract = 1 - pulse*0.14;
-  const lift = 1 + pulse*0.18;
-  return { w: m.R*contract, h: m.R*0.72*lift, rimOpen: 0.32 + pulse*0.07 };
+  const contract = 1 - pulse*0.16;
+  const lift = 1 + pulse*0.16;
+  const view = Math.sin(m.rotPhase);              // slow tumble: underside opens/closes
+  return { w: m.R*contract*(1-0.05*Math.abs(view)), h: m.R*0.72*lift,
+           rimOpen: 0.30 + pulse*0.06 + view*0.13, surfShift: Math.sin(m.rotPhase)*0.16 };
 }
 function bellLocal(m, u, v, g){
   // point on dome surface: u -1..1 across, v 0 crown .. 1 rim
@@ -232,7 +236,7 @@ function bellStage(m, lx, ly){
 }
 function drawMedusa(m, t){
   const ph=m.pulsePhase%1;
-  const pulse = ph<0.28 ? Math.sin(ph/0.28*Math.PI) : Math.sin((ph-0.28)/0.72*Math.PI)*-0.35;
+  const pulse = ph<0.35 ? Math.sin(ph/0.35*Math.PI) : Math.sin((ph-0.35)/0.65*Math.PI)*-0.4;
   const A=m.alpha;
   const X=x=>x*W, Y=y=>y*H;
   const g=bellGeom(m,pulse);
@@ -407,7 +411,7 @@ function drawMedusa(m, t){
     ctx.beginPath();
     for(let sI=0;sI<=10;sI++){
       const v=sI/10;
-      const lx=u*g.w*v + Math.sin(v*7+cI*1.7+t*0.5)*m.R*0.02*v;
+      const lx=(u+g.surfShift*0.6)*g.w*v + Math.sin(v*7+cI*1.7+t*0.5)*m.R*0.02*v;
       const ly=lerp(g.h*0.30, rimY, v);
       const pt=bellStage(m,lx,ly);
       if(sI===0)ctx.moveTo(X(pt.x),Y(pt.y)); else ctx.lineTo(X(pt.x),Y(pt.y));
@@ -438,7 +442,7 @@ function drawMedusa(m, t){
   /* spots over the dome */
   if(m.spotted){
     for(const sp of m.spots){
-      const pt=bellStage(m, ...Object.values(bellLocal(m, sp.u, sp.v, g)));
+      const pt=bellStage(m, ...Object.values(bellLocal(m, clamp(sp.u+g.surfShift,-1,1), sp.v, g)));
       const r=m.R*W*0.014*sp.s*(0.5+sp.v*0.75);
       ctx.beginPath();
       ctx.arc(X(pt.x),Y(pt.y),Math.max(0.8,r),0,TAU);
@@ -472,8 +476,9 @@ function draw(t){
   ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#0a0908'; ctx.fillRect(0,0,W,H);
   // slow push-in breath
-  const zoom=1+0.07*(0.5-0.5*Math.cos(t*TAU/26));
-  ctx.translate(W/2,H/2); ctx.scale(zoom,zoom); ctx.translate(-W/2,-H/2);
+  const zoom=1+0.12*(0.5-0.5*Math.cos(t*TAU/24));
+  const panX=Math.sin(t*TAU/24)*W*0.012, panY=Math.cos(t*TAU/24)*H*0.008;
+  ctx.translate(W/2+panX,H/2+panY); ctx.scale(zoom,zoom); ctx.translate(-W/2,-H/2);
   for(const m of medusae) drawMedusa(m,t);
   ctx=mainCtx;
   ctx.setTransform(1,0,0,1,0,0);
