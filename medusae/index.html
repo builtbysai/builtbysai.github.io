@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medusae</title>
+<style>
+  html,body{margin:0;padding:0;background:#0a0908;height:100%;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;touch-action:none}
+  #label{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#cfc4ab;
+    font:12px/1.5 Georgia,serif;letter-spacing:.14em;opacity:.75;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="label">MEDUSAE &middot; drag to stir the current</div>
+<script>
+'use strict';
+/* Medusae — a procedural bloom of jellyfish.
+   Mechanism: each medusa is a pulsing bell (parametric dome) whose contraction
+   jets it forward; oral arms and tentacles are verlet chains trailing in a
+   noise current. Two morphs: spotted (Mastigias-like) and clear (Aurelia-like).
+   Deterministic seed; ?t=<seconds> freezes a frame for stills. */
+const Q = new URLSearchParams(location.search);
+const FREEZE_T = Q.has('t') ? parseFloat(Q.get('t')) : null;
+let SEED = parseInt(Q.get('seed') || '20261209', 10);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rng = mulberry32(SEED);
+const TAU = Math.PI*2;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+
+/* --- value noise (deterministic) --- */
+const NOISE_SEED = 1337;
+function hash2(x,y){let h=Math.sin(x*127.1+y*311.7+NOISE_SEED*0.37)*43758.5453;return h-Math.floor(h)}
+function vnoise(x,y){
+  const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;
+  const u=smooth(xf), v=smooth(yf);
+  return lerp(lerp(hash2(xi,yi),hash2(xi+1,yi),u), lerp(hash2(xi,yi+1),hash2(xi+1,yi+1),u), v);
+}
+function fbm(x,y){return vnoise(x,y)*0.6+vnoise(x*2.1+5.2,y*2.1+1.3)*0.3+vnoise(x*4.3+9.1,y*4.3+7.7)*0.1}
+
+/* --- stage --- */
+const cv=document.getElementById('c'); let ctx=cv.getContext('2d'); const mainCtx=ctx;
+const scene=document.createElement('canvas'); const sceneCtx=scene.getContext('2d');
+let W=0,H=0,DPR=1, SW=0, SH=0; // stage (portrait 3:4) size in css px
+function layout(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  const vw=innerWidth, vh=innerHeight;
+  SH=Math.min(vh, vw*4/3); SW=SH*3/4;
+  if(SW>vw){SW=vw;SH=SW*4/3}
+  cv.width=Math.round(SW*DPR); cv.height=Math.round(SH*DPR);
+  scene.width=cv.width; scene.height=cv.height;
+  cv.style.width=SW+'px'; cv.style.height=SH+'px';
+  W=cv.width; H=cv.height;
+}
+addEventListener('resize',()=>{layout(); draw(simTime);});
+
+/* --- grain tile --- */
+const grain=document.createElement('canvas'); grain.width=grain.height=256;
+(function(){const g=grain.getContext('2d');const id=g.createImageData(256,256);const r=mulberry32(99);
+  for(let i=0;i<id.data.length;i+=4){const v=110+r()*90;id.data[i]=v;id.data[i+1]=v*0.96;id.data[i+2]=v*0.88;id.data[i+3]=255}
+  g.putImageData(id,0,0);})();
+
+/* --- chains (verlet) --- */
+function makeChain(n, seg){const pts=[];for(let i=0;i<n;i++)pts.push({x:0,y:0,px:0,py:0});return{pts,seg}}
+function stepChain(ch, ax, ay, flow, dt, stiff){
+  const p=ch.pts; p[0].x=ax; p[0].y=ay;
+  for(let i=1;i<p.length;i++){
+    const pt=p[i];
+    const vx=(pt.x-pt.px)*0.94, vy=(pt.y-pt.py)*0.94;
+    pt.px=pt.x; pt.py=pt.y;
+    const f=flow(pt.x,pt.y);
+    pt.x+=vx+f.x*dt*stiff; pt.y+=vy+f.y*dt*stiff+dt*0.012;
+  }
+  for(let k=0;k<3;k++)for(let i=1;i<p.length;i++){
+    const a=p[i-1], b=p[i];
+    let dx=b.x-a.x, dy=b.y-a.y; const d=Math.hypot(dx,dy)||1e-6;
+    const diff=(d-ch.seg)/d; b.x-=dx*diff; b.y-=dy*diff;
+  }
+}
+
+/* --- medusa --- */
+const IVORY='242,234,216';
+function makeMedusa(i, total){
+  const spotted = (i%2===0);
+  const depth = 0.55 + rng()*0.75;               // 0.55 far .. 1.3 near
+  const R = (0.13 + rng()*0.09) * depth;          // bell radius, stage-width units
+  const m = {
+    spotted, depth, R,
+    x: rng(), y: rng()*1.15-0.05,
+    vx:0, vy:0,
+    heading: -Math.PI/2 + (rng()-0.5)*0.9,        // mostly upward, tilted
+    tilt: (rng()-0.5)*0.7,
+    pulsePeriod: 2.1 + rng()*1.3,
+    pulsePhase: rng(),
+    driftPhase: rng()*TAU,
+    wobble: 0.5+rng(),
+    spots: [], arms: [], tents: [],
+    alpha: 0.55 + depth*0.4
+  };
+  // spots scattered over the dome surface (u across -1..1, v crown..rim)
+  if(spotted){
+    const total=340;
+    for(let s=0;s<total;s++){
+      const u=(rng()*2-1);
+      const v=Math.pow(rng(),0.8);
+      if(Math.abs(u)>Math.sqrt(1-Math.pow(1-v,2))+0.15) continue;
+      m.spots.push({u: u*0.96, v, s: 0.45+rng()*0.75});
+    }
+  }
+  const nArms = spotted?4:5;
+  for(let a=0;a<nArms;a++) m.arms.push({ch:makeChain(16, R*0.17), off:(a/(nArms-1)-0.5)*1.1, ph:rng()*TAU, wid:0.6+rng()*0.6});
+  const nT = 14+Math.floor(rng()*6);
+  for(let tI=0;tI<nT;tI++) m.tents.push({ch:makeChain(22, R*0.16), off:(tI/(nT-1)-0.5)*1.9, ph:rng()*TAU});
+  return m;
+}
+
+let medusae=[];
+function buildBloom(){
+  rng=mulberry32(SEED);
+  medusae=[];
+  const N=8;
+  for(let i=0;i<N;i++){
+    const m=makeMedusa(i,N);
+    // diagonal cascade filling the frame, some cropped at edges
+    const f=i/(N-1);
+    m.x=0.12+f*0.76+(rng()-0.5)*0.22;
+    m.y=1.02-f*0.95+(rng()-0.5)*0.24;
+    m.R=(0.15+rng()*0.11)*m.depth;
+    medusae.push(m);
+  }
+  // two large foreground specimens, cropped by the frame
+  for(let k=0;k<2;k++){
+    const m=makeMedusa(k+1,N);
+    m.depth=1.45; m.alpha=1.0;
+    m.R=0.30+rng()*0.05;
+    m.x=k===0?0.16:0.88; m.y=k===0?0.86:0.14;
+    medusae.push(m);
+  }
+  medusae.sort((a,b)=>a.depth-b.depth);
+}
+
+/* --- current field --- */
+let stir={x:0,y:0,vx:0,vy:0,active:false,decay:0};
+function flowAt(x,y,t){
+  const s=2.2;
+  let fx=(fbm(x*s+ t*0.03, y*s)-0.5)*0.55 + 0.10;         // gentle rightward stream
+  let fy=(fbm(x*s+7.3, y*s+ t*0.025)-0.5)*0.4 - 0.05;
+  if(stir.decay>0.01){
+    const dx=x-stir.x, dy=y-stir.y, d2=dx*dx+dy*dy;
+    const fall=Math.exp(-d2*18)*stir.decay;
+    fx+=stir.vx*fall*3.2; fy+=stir.vy*fall*3.2;
+  }
+  return {x:fx,y:fy};
+}
+
+/* --- simulation --- */
+let simTime=0;
+function step(dt){
+  simTime+=dt;
+  stir.decay*=Math.pow(0.35,dt);
+  for(const m of medusae){
+    m.pulsePhase+=dt/m.pulsePeriod;
+    const ph=m.pulsePhase%1;
+    // jet impulse during contraction (ph 0..0.28), then glide
+    const jet = ph<0.28 ? Math.sin(ph/0.28*Math.PI) : 0;
+    const hx=Math.cos(m.heading), hy=Math.sin(m.heading);
+    m.vx+=hx*jet*dt*0.16; m.vy+=hy*jet*dt*0.16;
+    if(jet<0.05) m.vy+=dt*0.010;                 // sink between pulses
+    const f=flowAt(m.x,m.y,simTime);
+    m.vx+=f.x*dt*0.05; m.vy+=f.y*dt*0.05;
+    // soft containment keeps the bloom filling the frame
+    m.vx+=(0.5-m.x)*dt*0.012; m.vy+=(0.5-m.y)*dt*0.012;
+    m.vx*=Math.pow(0.55,dt); m.vy*=Math.pow(0.55,dt);
+    m.x+=m.vx*dt; m.y+=m.vy*dt;
+    // slow heading wander, biased upward
+    m.heading+=Math.sin(simTime*0.11*m.wobble+m.driftPhase)*dt*0.05;
+    m.heading+=((-Math.PI/2+(m.tilt*0.25))-m.heading)*dt*0.02;
+    // wrap with margin so the cascade never empties
+    const mg=m.R*2.6;
+    if(m.x<-mg)m.x=1+mg*0.6; if(m.x>1+mg)m.x=-mg*0.6;
+    if(m.y<-mg)m.y=1.12; if(m.y>1.25)m.y=-mg*0.6;
+    // anchors in stage units
+    const ax=m.x, ay=m.y;
+    const bx=Math.cos(m.heading), by=Math.sin(m.heading);
+    const px=-by, py=bx; // perpendicular
+    const flow=(x,y)=>flowAt(x,y,simTime);
+    for(const arm of m.arms){
+      const ox=ax+px*arm.off*m.R*0.5 - bx*m.R*0.25;
+      const oy=ay+py*arm.off*m.R*0.5 - by*m.R*0.25;
+      stepChain(arm.ch, ox, oy, flow, dt, 1.6);
+    }
+    for(const tn of m.tents){
+      const ox=ax+px*tn.off*m.R*0.92 - bx*m.R*0.1;
+      const oy=ay+py*tn.off*m.R*0.92 - by*m.R*0.1;
+      stepChain(tn.ch, ox, oy, flow, dt, 2.2);
+    }
+  }
+}
+
+/* --- drawing --- */
+/* Bell as a 2.5D side-view dome: silhouette profile + rim ellipse + cavity.
+   Local frame: u across (-1..1), v down from crown (0) to rim (1). */
+function bellGeom(m, pulse){
+  const contract = 1 - pulse*0.14;
+  const lift = 1 + pulse*0.18;
+  return { w: m.R*contract, h: m.R*0.64*lift, rimOpen: 0.20 + pulse*0.07 };
+}
+function bellLocal(m, u, v, g){
+  // point on dome surface: u -1..1 across, v 0 crown .. 1 rim
+  const domeY = -Math.pow(Math.max(0,1-u*u),0.42) * g.h * (0.30+0.70*Math.cos(v*Math.PI*0.5));
+  const y = domeY + v*g.h*0.62;
+  const x = u*g.w*(0.72+0.28*v);
+  return {x, y};
+}
+function bellStage(m, lx, ly){
+  const bx=Math.cos(m.heading), by=Math.sin(m.heading);
+  const px=-by, py=bx;
+  return { x: m.x + px*lx + bx*(-ly), y: m.y + py*lx + by*(-ly) };
+}
+function drawMedusa(m, t){
+  const ph=m.pulsePhase%1;
+  const pulse = ph<0.28 ? Math.sin(ph/0.28*Math.PI) : Math.sin((ph-0.28)/0.72*Math.PI)*-0.35;
+  const A=m.alpha;
+  const X=x=>x*W, Y=y=>y*H;
+  const g=bellGeom(m,pulse);
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineCap='round';
+
+  /* tentacles */
+  for(const tn of m.tents){
+    const p=tn.ch.pts;
+    ctx.beginPath();
+    ctx.moveTo(X(p[0].x),Y(p[0].y));
+    for(let i=1;i<p.length;i++){
+      const sway=Math.sin(t*0.9+tn.ph+i*0.5)*0.004*(i/p.length);
+      ctx.lineTo(X(p[i].x+sway),Y(p[i].y));
+    }
+    ctx.strokeStyle=`rgba(${IVORY},${0.20*A})`;
+    ctx.lineWidth=Math.max(1, W*0.0011*m.depth);
+    ctx.stroke();
+  }
+
+  /* oral arms: broad frilled ribbons */
+  for(const arm of m.arms){
+    const p=arm.ch.pts;
+    const w0=m.R*0.42*arm.wid;
+    const edge=(side)=>{
+      ctx.beginPath();
+      for(let i=0;i<p.length;i++){
+        const f=i/(p.length-1);
+        const frill=1+Math.sin(f*14+arm.ph+t*1.6)*0.45;
+        const wdt=w0*(1-f*0.5)*frill;
+        const dx=p[Math.min(i+1,p.length-1)].x-p[Math.max(i-1,0)].x;
+        const dy=p[Math.min(i+1,p.length-1)].y-p[Math.max(i-1,0)].y;
+        const d=Math.hypot(dx,dy)||1e-6, nx=-dy/d, ny=dx/d;
+        const sway=Math.sin(t*0.7+arm.ph+i*0.45)*0.008*f;
+        const cx=p[i].x+sway+nx*wdt*side, cy=p[i].y+ny*wdt*side;
+        if(i===0)ctx.moveTo(X(cx),Y(cy));
+        else{
+          const mx=(X(cx)+ctx._lx)/2, my=(Y(cy)+ctx._ly)/2;
+          ctx.quadraticCurveTo(ctx._lx,ctx._ly,mx,my);
+        }
+        ctx._lx=X(cx); ctx._ly=Y(cy);
+      }
+    };
+    edge(1);
+    for(let i=p.length-1;i>=0;i--){
+      const f=i/(p.length-1);
+      const frill=1+Math.sin(f*14+arm.ph+t*1.6+1.7)*0.45;
+      const wdt=w0*(1-f*0.5)*frill;
+      const dx=p[Math.min(i+1,p.length-1)].x-p[Math.max(i-1,0)].x;
+      const dy=p[Math.min(i+1,p.length-1)].y-p[Math.max(i-1,0)].y;
+      const d=Math.hypot(dx,dy)||1e-6, nx=-dy/d, ny=dx/d;
+      const sway=Math.sin(t*0.7+arm.ph+i*0.45)*0.008*f;
+      const cx2=p[i].x+sway-nx*wdt, cy2=p[i].y-ny*wdt;
+      if(i===p.length-1){ctx.lineTo(X(cx2),Y(cy2)); ctx._lx=X(cx2); ctx._ly=Y(cy2);}
+      else{
+        const mx=(X(cx2)+ctx._lx)/2, my=(Y(cy2)+ctx._ly)/2;
+        ctx.quadraticCurveTo(ctx._lx,ctx._ly,mx,my);
+        ctx._lx=X(cx2); ctx._ly=Y(cy2);
+      }
+    }
+    ctx.closePath();
+    ctx.globalCompositeOperation='lighter';
+    ctx.fillStyle=`rgba(${IVORY},${0.085*A})`;
+    ctx.fill();
+    ctx.strokeStyle=`rgba(255,248,232,${0.16*A})`;
+    ctx.lineWidth=Math.max(1,W*0.0011);
+    ctx.stroke();
+    // bright frilled centre line
+    ctx.beginPath();
+    for(let i=0;i<p.length;i++){
+      const f=i/(p.length-1);
+      const sway=Math.sin(t*0.7+arm.ph+i*0.45)*0.008*f;
+      const cx=p[i].x+sway, cy=p[i].y;
+      if(i===0)ctx.moveTo(X(cx),Y(cy)); else ctx.lineTo(X(cx),Y(cy));
+    }
+    ctx.strokeStyle=`rgba(255,248,232,${0.10*A})`;
+    ctx.lineWidth=Math.max(1.5,W*0.004*m.depth);
+    ctx.stroke();
+    if(m.spotted){
+      for(let i=2;i<p.length;i+=2){
+        const f=i/(p.length-1);
+        const r=m.R*0.055*(1-f*0.35)*arm.wid;
+        ctx.beginPath();
+        ctx.arc(X(p[i].x),Y(p[i].y),Math.max(1.5,r*W),0,TAU);
+        ctx.fillStyle=`rgba(${IVORY},${0.15*A})`;
+        ctx.fill();
+      }
+    }
+  }
+
+  ctx.globalCompositeOperation='source-over';
+  /* bell silhouette path */
+  const N=40;
+  const sil=[];
+  for(let s=0;s<=N;s++){
+    const u=-1+2*s/N;
+    sil.push(bellStage(m, ...Object.values(bellLocal(m,u,1,g))));
+  }
+  const crownPt=bellStage(m,0,-g.h*0.98);
+  const rimL=sil[0], rimR=sil[N];
+  const rimC=bellStage(m,0,g.h*0.55);
+  function bellPath(){
+    ctx.beginPath();
+    ctx.moveTo(X(rimL.x),Y(rimL.y));
+    // dome over the crown
+    for(let s=1;s<=N;s++){
+      const u=-1+2*s/N;
+      const top=bellLocal(m,u,0,g);
+      const pt=bellStage(m,top.x,top.y);
+      ctx.lineTo(X(pt.x),Y(pt.y));
+    }
+    // rim ellipse back (underside opening)
+    for(let s=N;s>=0;s--){
+      const u=-1+2*s/N;
+      const pt=bellStage(m, u*g.w, g.h*0.55 + Math.sqrt(Math.max(0,1-u*u))*g.h*g.rimOpen);
+      ctx.lineTo(X(pt.x),Y(pt.y));
+    }
+    ctx.closePath();
+  }
+  /* soft glow pass */
+  bellPath();
+  ctx.shadowColor=`rgba(246,238,220,${0.5*A})`;
+  ctx.shadowBlur=W*0.02*m.depth;
+  ctx.fillStyle=`rgba(${IVORY},${0.06*A})`;
+  ctx.fill();
+  ctx.shadowBlur=0;
+
+  /* body gradient */
+  bellPath();
+  const grad=ctx.createRadialGradient(X(crownPt.x),Y(crownPt.y),m.R*W*0.04, X(rimC.x),Y(rimC.y), m.R*W*1.35);
+  if(m.spotted){
+    grad.addColorStop(0,`rgba(26,24,21,${0.85*A})`);
+    grad.addColorStop(0.55,`rgba(30,28,24,${0.80*A})`);
+    grad.addColorStop(0.85,`rgba(${IVORY},${0.20*A})`);
+    grad.addColorStop(1,`rgba(${IVORY},${0.30*A})`);
+  }else{
+    grad.addColorStop(0,`rgba(255,250,238,${0.46*A})`);
+    grad.addColorStop(0.5,`rgba(${IVORY},${0.26*A})`);
+    grad.addColorStop(0.85,`rgba(${IVORY},${0.16*A})`);
+    grad.addColorStop(1,`rgba(${IVORY},${0.28*A})`);
+  }
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.globalCompositeOperation='lighter';
+  // rim light band
+  ctx.beginPath();
+  for(let s=0;s<=N;s++){
+    const u=-1+2*s/N;
+    const pt=bellStage(m, u*g.w, g.h*0.62 + Math.sqrt(Math.max(0,1-u*u))*g.h*g.rimOpen);
+    if(s===0)ctx.moveTo(X(pt.x),Y(pt.y)); else ctx.lineTo(X(pt.x),Y(pt.y));
+  }
+  ctx.strokeStyle=`rgba(255,248,232,${0.5*A})`;
+  ctx.lineWidth=Math.max(1.2,W*0.0022*m.depth);
+  ctx.stroke();
+  // crown sheen
+  const sh=ctx.createRadialGradient(X(crownPt.x)-m.R*W*0.18,Y(crownPt.y)+m.R*H*0.05,0,X(crownPt.x),Y(crownPt.y),m.R*W*0.7);
+  sh.addColorStop(0,`rgba(255,252,242,${0.22*A})`);
+  sh.addColorStop(1,'rgba(255,252,242,0)');
+  ctx.save(); bellPath(); ctx.clip(); ctx.fillStyle=sh; ctx.fillRect(0,0,W,H); ctx.restore();
+
+  /* cavity + radial canals, clipped to bell */
+  ctx.save(); bellPath(); ctx.clip();
+  // cavity shading under rim
+  const cav=ctx.createLinearGradient(X(rimC.x),Y(rimC.y)-m.R*H*0.1,X(rimC.x),Y(rimC.y)+m.R*H*0.5);
+  cav.addColorStop(0,'rgba(0,0,0,0)');
+  cav.addColorStop(1,`rgba(8,7,6,${0.5*A})`);
+  ctx.fillStyle=cav; ctx.fillRect(0,0,W,H);
+  const canals=m.spotted?34:48;
+  for(let cI=0;cI<canals;cI++){
+    const u=-1+2*cI/(canals-1);
+    ctx.beginPath();
+    for(let sI=0;sI<=12;sI++){
+      const v=0.30+0.70*(sI/12);
+      const wob=Math.sin(v*8+cI*1.7+t*0.5)*0.03*v;
+      const pt=bellStage(m, ...Object.values(bellLocal(m, clamp(u+wob,-1,1), v, g)));
+      if(sI===0)ctx.moveTo(X(pt.x),Y(pt.y)); else ctx.lineTo(X(pt.x),Y(pt.y));
+    }
+    ctx.strokeStyle=`rgba(${IVORY},${(m.spotted?0.05:0.07)*A})`;
+    ctx.lineWidth=Math.max(1,W*0.0009);
+    ctx.stroke();
+  }
+  // manubrium glow
+  const mg2=ctx.createRadialGradient(X(rimC.x),Y(rimC.y),0,X(rimC.x),Y(rimC.y),m.R*W*0.55);
+  mg2.addColorStop(0,`rgba(255,250,238,${0.16*A})`);
+  mg2.addColorStop(1,'rgba(255,250,238,0)');
+  ctx.fillStyle=mg2; ctx.fillRect(0,0,W,H);
+  ctx.restore();
+
+  /* spots over the dome */
+  if(m.spotted){
+    for(const sp of m.spots){
+      const pt=bellStage(m, ...Object.values(bellLocal(m, sp.u, sp.v, g)));
+      const r=m.R*W*0.020*sp.s*(0.55+sp.v*0.8);
+      ctx.beginPath();
+      ctx.arc(X(pt.x),Y(pt.y),Math.max(0.8,r),0,TAU);
+      ctx.fillStyle=`rgba(248,242,228,${0.9*A})`;
+      ctx.fill();
+    }
+  }
+
+  /* rim fringe */
+  ctx.beginPath();
+  const fringe=72;
+  for(let s=0;s<=fringe;s++){
+    const u=-1+2*s/fringe;
+    const base=bellStage(m, u*g.w, g.h*0.55 + Math.sqrt(Math.max(0,1-u*u))*g.h*g.rimOpen);
+    const wob=Math.sin(u*22+t*2.4)*m.R*0.025;
+    const bx=Math.cos(m.heading), by=Math.sin(m.heading);
+    const ex=base.x-bx*(m.R*0.07+wob), ey=base.y-by*(m.R*0.07+wob);
+    if(s===0)ctx.moveTo(X(ex),Y(ey)); else ctx.lineTo(X(ex),Y(ey));
+  }
+  ctx.strokeStyle=`rgba(${IVORY},${0.4*A})`;
+  ctx.lineWidth=Math.max(1,W*0.0013);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function draw(t){
+  if(W<2||H<2)return;
+  ctx=sceneCtx;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#0a0908'; ctx.fillRect(0,0,W,H);
+  // slow push-in breath
+  const zoom=1+0.07*(0.5-0.5*Math.cos(t*TAU/26));
+  ctx.translate(W/2,H/2); ctx.scale(zoom,zoom); ctx.translate(-W/2,-H/2);
+  for(const m of medusae) drawMedusa(m,t);
+  ctx=mainCtx;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation='source-over';
+  ctx.drawImage(scene,0,0);
+  ctx.globalAlpha=0.6;
+  ctx.filter=`blur(${Math.max(1,W*0.0028)}px)`;
+  ctx.drawImage(scene,0,0);
+  ctx.filter='none'; ctx.globalAlpha=1;
+  // vignette
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  // grain
+  ctx.globalAlpha=0.05;
+  const gx=Math.floor(rng()*256), gy=Math.floor(rng()*256);
+  const pat=ctx.createPattern(grain,'repeat');
+  ctx.save(); ctx.translate(-gx,-gy); ctx.fillStyle=pat; ctx.fillRect(0,0,W+256,H+256); ctx.restore();
+  ctx.globalAlpha=1;
+}
+
+/* --- interaction: drag stirs the current; double-tap reseeds --- */
+let dragging=false,lastPX=0,lastPY=0,lastTap=0;
+function toStage(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
+cv.addEventListener('pointerdown',e=>{
+  const now=performance.now();
+  if(now-lastTap<320){SEED=(SEED*1103515245+12345)%2147483648; buildBloom(); lastTap=0; return}
+  lastTap=now; dragging=true; const p=toStage(e); lastPX=p.x; lastPY=p.y;
+  stir.x=p.x; stir.y=p.y; stir.vx=0; stir.vy=0; stir.decay=1;
+});
+cv.addEventListener('pointermove',e=>{
+  if(!dragging)return; const p=toStage(e);
+  stir.vx=(p.x-lastPX)*2.4; stir.vy=(p.y-lastPY)*2.4;
+  stir.x=p.x; stir.y=p.y; stir.decay=1; lastPX=p.x; lastPY=p.y;
+});
+addEventListener('pointerup',()=>dragging=false);
+
+/* --- run --- */
+layout(); buildBloom();
+if(FREEZE_T!==null){
+  const steps=Math.round(FREEZE_T*60);
+  for(let i=0;i<steps;i++) step(1/60);
+  draw(simTime);
+}else{
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now;
+    step(dt); draw(simTime);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
