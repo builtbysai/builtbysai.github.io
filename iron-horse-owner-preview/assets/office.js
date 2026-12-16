@@ -172,8 +172,8 @@
     $("#b-preview-out").innerHTML =
       '<h3 tabindex="-1">Recipient preview: ' + esc(b.subject) + '</h3>' +
       '<p class="source">' + (b.kind === "required" ? "Required member notice" : "Optional update") + ' · bulletin ' + esc(b.id) + '</p>' +
-      '<div class="funnel"><div><b>' + k.listEntries + '</b><span>list entries</span></div><div><b>' + k.uniquePeople + '</b><span>different people</span></div><div><b>' + k.emailRecipients + '</b><span>email copies</span></div><div><b>' + k.paperRecipients + '</b><span>paper copies</span></div></div>' +
-      '<p>' + k.listEntries + ' list entries collapse to ' + k.uniquePeople + ' people. ' + k.merged + ' share an address with someone else on this send and get one copy between them. ' + k.excluded + ' are left out, each with a reason below.</p>' +
+      '<div class="funnel"><div><b>' + k.listEntries + '</b><span>list entries</span></div><div><b>' + k.uniquePeople + '</b><span>contact records</span></div><div><b>' + k.emailRecipients + '</b><span>email copies</span></div><div><b>' + k.paperRecipients + '</b><span>paper copies</span></div></div>' +
+      '<p>' + k.listEntries + ' list entries collapse to ' + k.uniquePeople + ' contact records. ' + k.merged + ' records share an address with another record and are merged. ' + k.excluded + ' ineligible records are left out, with reasons below.</p>' +
       '<h4>Email recipients (' + a.email.length + ')</h4><div class="table-wrap"><table><thead><tr><th scope="col">Address</th><th scope="col">People</th><th scope="col">On lists</th></tr></thead><tbody>' +
       a.email.map(function (r) { return '<tr><td>' + esc(r.email) + '</td><td>' + esc(r.names.join(", ")) + '</td><td>' + esc(r.via.map(listName).join(", ")) + '</td></tr>'; }).join("") + '</tbody></table></div>' +
       '<h4>Paper copies to mail (' + a.paper.length + ')</h4>' + (a.paper.length ? '<div class="table-wrap"><table><thead><tr><th scope="col">Member</th><th scope="col">Why paper</th></tr></thead><tbody>' + a.paper.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.why) + '</td></tr>'; }).join("") + '</tbody></table></div>' : '<p class="muted">None. Optional updates are email only.</p>') +
@@ -215,7 +215,7 @@
       '<p><strong>' + sum.delivered + '</strong> delivered · <strong>' + sum.deferred + '</strong> waiting to retry · <strong>' + sum.bounced + '</strong> bounced · ' + sum.totalAttempts + ' attempts in all.</p>' +
       (run.skipped.length ? '<p>Last run skipped ' + run.skipped.length + ' address' + (run.skipped.length > 1 ? "es" : "") + ' that already had a final result, so nobody got a second copy.</p>' : '') +
       '<div class="table-wrap"><table><thead><tr><th scope="col">Address</th><th scope="col">Result</th><th scope="col">Attempts</th><th scope="col">Detail</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      (sum.deferred ? '<p>Press <strong>Run delivery rehearsal</strong> again to retry. Only the ' + sum.deferred + ' waiting address' + (sum.deferred > 1 ? "es are" : " is") + ' tried. Delivered and bounced addresses are skipped.</p>' : '<p>Every address has a final result. Pressing send again sends nothing new.</p>') +
+      (sum.deferred ? '<p>Press <strong>Run delivery rehearsal</strong> again to retry. Only the ' + sum.deferred + ' waiting address' + (sum.deferred > 1 ? "es are" : " is") + ' tried. Delivered and bounced addresses are skipped.</p>' : '<p>The rehearsal is complete. Running it again adds no delivery attempts.</p>') +
       (sum.bounced ? '<p>Bounced addresses are marked in the contact register. For required notices they move to the paper list until someone corrects them.</p>' : '');
   }
 
