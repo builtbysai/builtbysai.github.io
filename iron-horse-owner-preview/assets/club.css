@@ -1,0 +1,144 @@
+/* Iron Horse Gun & Archery Club: review build.
+   Colors sampled from the club's emblem (gold #C2A21B) and its site banner
+   (#DBB71E) on a black field. System fonts only. Ruled sections and plain
+   tables, the way a club notice board reads. */
+:root {
+  --black: #0d0d0d;
+  --ink: #1b1a17;
+  --gold: #c2a21b;        /* emblem */
+  --gold-bright: #dbb71e; /* site banner */
+  --gold-text: #7a6510;   /* gold dark enough for text on light paper (AA) */
+  --silver: #c3c3c3;
+  --paper: #fbfaf6;
+  --rule: #d9d4c4;
+  --muted: #5d594d;
+  --ok: #24632b;
+  --warn: #7a5a00;
+  --stop: #9d2a1e;
+  --focus: #1f5fbf;
+  --max: 1040px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--gold-text); text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; color: var(--ink); padding: 8px 12px; z-index: 100; font-weight: 700; }
+.skip:focus { top: 8px; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 18px; }
+.muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+
+/* Demo band: always visible, never mistaken for the club's site */
+.demo-band { background: var(--gold-bright); color: #111; font-size: 14px; }
+.demo-band .wrap { padding-top: 6px; padding-bottom: 6px; }
+.demo-band a { color: #111; font-weight: 700; }
+
+/* Masthead */
+.masthead { background: var(--black); color: #fff; border-bottom: 4px solid var(--gold); }
+.masthead .wrap { display: flex; align-items: center; gap: 14px; padding-top: 10px; padding-bottom: 10px; }
+.masthead .emblem img { width: 64px; }
+.masthead .club { color: #fff; text-decoration: none; line-height: 1.1; }
+.masthead .club b { display: block; font: 800 19px/1.15 "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.masthead .club span { display: block; color: var(--gold-bright); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; }
+.menu-toggle { margin-left: auto; display: none; background: none; border: 1px solid #555; color: #fff; font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 3px; min-height: 44px; }
+#site-menu { margin-left: auto; }
+#site-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px; }
+#site-menu a { display: block; color: #eee; text-decoration: none; padding: 10px 11px; font-size: 15px; border-bottom: 3px solid transparent; }
+#site-menu a:hover { color: var(--gold-bright); }
+#site-menu a[aria-current="page"] { color: var(--gold-bright); border-bottom-color: var(--gold-bright); }
+
+/* Page heading */
+.page-head { background: #1a1a1a; color: #fff; }
+.page-head .wrap { padding-top: 18px; padding-bottom: 18px; }
+.page-head h1 { margin: 0; font: 800 clamp(24px, 4vw, 34px)/1.15 "Helvetica Neue", Arial, sans-serif; letter-spacing: .01em; }
+.page-head p { margin: 6px 0 0; color: var(--silver); }
+
+/* Sections: ruled, not boxed */
+main { padding-bottom: 32px; }
+.section { padding: 22px 0 6px; border-bottom: 1px solid var(--rule); }
+.section:last-child { border-bottom: 0; }
+h2 { font: 800 21px/1.2 "Helvetica Neue", Arial, sans-serif; margin: 0 0 10px; padding-left: 10px; border-left: 5px solid var(--gold); }
+h3 { font-size: 18px; margin: 18px 0 6px; }
+.cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 40px; }
+.cols > * { min-width: 0; }
+.big { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+.source { font-size: 14px; color: var(--muted); }
+.flag { background: #fff3c4; color: #4d3a00; padding: 0 4px; border-radius: 2px; }
+.btn { display: inline-block; background: var(--black); color: #fff; text-decoration: none; padding: 10px 16px; font-weight: 700; border-radius: 3px; min-height: 44px; }
+.btn:hover { background: #333; color: #fff; }
+.btn-gold { background: var(--gold-bright); color: #111; }
+.btn-gold:hover { background: var(--gold); color: #111; }
+
+/* Status line */
+.status-line { font-size: 20px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+.status-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex: none; }
+.status-ok .status-dot { background: var(--ok); }
+.status-warn .status-dot { background: var(--warn); }
+.status-stop .status-dot { background: var(--stop); }
+
+/* Notices */
+.notices { list-style: none; margin: 0; padding: 0; }
+.notice { border-left: 5px solid var(--gold); background: #fff; padding: 10px 14px; margin: 0 0 10px; }
+.notice-closure { border-left-color: var(--stop); }
+.notice-title { font-weight: 700; margin: 0 0 4px; }
+.notice p { margin: 0 0 4px; }
+
+/* Feeds */
+.feed-note { padding: 10px 14px; margin: 0 0 10px; border-left: 5px solid; background: #fff; }
+.feed-warn { border-color: var(--warn); background: #fff8e1; }
+.feed-error { border-color: var(--stop); background: #fdecea; }
+.now { margin: 0 0 8px; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; background: #fff; font-size: 16px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { background: #efece2; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+tbody th { font-weight: 600; }
+tr.is-today { background: #fbf3cf; }
+.tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 2px; color: #fff; }
+.tag-ok { background: var(--ok); }
+.tag-stop { background: var(--stop); }
+.facts th { width: 50%; }
+
+/* Steps */
+ol.steps { padding-left: 0; list-style: none; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0 0 14px 46px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--black); color: var(--gold-bright); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.paper { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: #efece2; padding: 1px 6px; border-radius: 2px; margin-left: 6px; white-space: nowrap; }
+
+/* Review notes */
+.review { background: #fff8e1; border: 1px dashed #b38f00; padding: 8px 14px; margin: 14px 0; font-size: 15px; }
+.review summary { font-weight: 700; cursor: pointer; padding: 4px 0; }
+.review ul { margin: 6px 0; padding-left: 20px; }
+html:not(.review-on) .review { display: none; }
+
+/* Footer */
+.site-foot { background: var(--black); color: #cfcfcf; font-size: 15px; border-top: 4px solid var(--gold); }
+.site-foot .wrap { padding-top: 18px; padding-bottom: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.site-foot a { color: var(--gold-bright); }
+.site-foot h2 { color: #fff; font-size: 15px; border: 0; padding: 0; text-transform: uppercase; letter-spacing: .08em; }
+.site-foot p { margin: 0 0 6px; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .menu-toggle { display: inline-block; }
+  #site-menu { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--black); border-bottom: 4px solid var(--gold); z-index: 20; }
+  #site-menu.open { display: block; }
+  #site-menu ul { flex-direction: column; padding: 4px 18px 10px; }
+  #site-menu a { padding: 12px 0; border-bottom: 1px solid #2a2a2a; }
+  #site-menu a[aria-current="page"] { border-bottom-color: #2a2a2a; }
+  .masthead { position: relative; }
+  .masthead .emblem img { width: 50px; }
+  .masthead .club b { font-size: 16px; }
+  .cols { grid-template-columns: 1fr; }
+  .site-foot .wrap { grid-template-columns: 1fr; }
+  table { font-size: 15px; }
+  th, td { padding: 8px 7px; }
+  table.weather th:nth-child(4), table.weather td:nth-child(4) { display: none; }
+}
+@media print {
+  .demo-band, .menu-toggle, #site-menu, .review { display: none !important; }
+}

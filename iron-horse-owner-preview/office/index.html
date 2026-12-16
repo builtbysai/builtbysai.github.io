@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Club office demo · Iron Horse Gun &amp; Archery Club (review build)</title>
+<link rel="icon" href="../assets/img/logo-240.png">
+<link rel="stylesheet" href="../assets/club.css">
+<link rel="stylesheet" href="../assets/office.css">
+</head>
+<body class="office">
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo-band" role="note"><div class="wrap"><strong>Office demo</strong> · Fictional records · Sends nothing</div></div>
+<header class="masthead office-head">
+  <div class="wrap">
+    <a class="emblem" href="../index.html"><img src="../assets/img/logo-240.png" width="64" height="54" alt="Back to the public pages"></a>
+    <a class="club" href="../index.html"><b>Iron Horse</b><span>Club office</span></a>
+    <label class="role-pick">Preview role
+      <select id="role" aria-describedby="role-note">
+        <option value="chair">Membership chair</option>
+        <option value="secretary">Secretary (bulletins)</option>
+        <option value="board">Board member</option>
+        <option value="member">Member (no office access)</option>
+      </select>
+    </label>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <p id="role-note" class="source">Switch sample roles to see what each person can do. This is not a staff sign-in.</p>
+  <div id="no-access" class="feed-note feed-error" hidden><strong>No office access.</strong> Members see the public pages only. The office is limited to the people the board names, each with only the parts their job needs.</div>
+  <p id="fixture-state" class="source" role="status">Loading fictional demo records…</p>
+  <div id="office-app" hidden>
+    <div class="tabs" role="tablist" aria-label="Office sections">
+      <button role="tab" id="t-apps" aria-controls="p-apps" aria-selected="true">Applications</button>
+      <button role="tab" id="t-bulletin" aria-controls="p-bulletin" aria-selected="false" tabindex="-1">Bulletin</button>
+      <button role="tab" id="t-lists" aria-controls="p-lists" aria-selected="false" tabindex="-1">Lists &amp; history</button>
+      <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false" tabindex="-1">Status &amp; notices</button>
+      <button role="tab" id="t-records" aria-controls="p-records" aria-selected="false" tabindex="-1">What stays offline</button>
+    </div>
+
+    <section role="tabpanel" id="p-apps" aria-labelledby="t-apps" tabindex="0">
+      <div class="split">
+        <div>
+          <h2>Applications</h2>
+          <ul id="app-list" class="pick-list"></ul>
+        </div>
+        <div id="app-detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="p-bulletin" aria-labelledby="t-bulletin" tabindex="0" hidden>
+      <h2>Send a bulletin</h2>
+      <ol class="stepper" aria-label="Bulletin steps"><li data-s="1">Audience</li><li data-s="2">Recipient preview</li><li data-s="3">Simulated delivery</li></ol>
+      <form id="b-form" class="panel">
+        <fieldset>
+          <legend>What kind of message is this?</legend>
+          <label class="choice"><input type="radio" name="kind" value="required" checked> <span><strong>Required member notice</strong> Closures, rule changes, dues. Uses the lists selected below. Review which records need a paper copy.</span></label>
+          <label class="choice"><input type="radio" name="kind" value="optional"> <span><strong>Optional update</strong> Events and news. Email only, and only to members who haven't opted out.</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Which lists?</legend>
+          <div id="b-lists"></div>
+        </fieldset>
+        <label class="field">Subject <input id="b-subject" type="text" value="Range closed Friday, December 25"></label>
+        <label class="field">Message <textarea id="b-body" rows="3">The range is closed on Christmas Day. Regular hours resume Saturday, December 26 when an RSO is on duty.</textarea></label>
+        <p><button class="btn" type="submit" id="b-preview">Preview recipients</button></p>
+      </form>
+      <div id="b-preview-out" aria-live="polite"></div>
+      <div id="b-send-out" aria-live="polite"></div>
+    </section>
+
+    <section role="tabpanel" id="p-lists" aria-labelledby="t-lists" tabindex="0" hidden>
+      <h2>Lists</h2>
+      <p class="source">Four lists, kept in four places. People overlap.</p>
+      <div id="lists-out"></div>
+      <h2>History</h2>
+      <p class="source">Sample activity for this browser session. It is not a permanent audit log.</p>
+      <div id="audit-out"></div>
+    </section>
+
+    <section role="tabpanel" id="p-settings" aria-labelledby="t-settings" tabindex="0" hidden>
+      <h2>Membership status</h2>
+      <p class="source">One setting. Every page reads it.</p>
+      <form id="s-form" class="panel">
+        <label class="field">Status
+          <select id="s-state">
+            <option value="accepting">Accepting applications</option>
+            <option value="waitlist">Wait list: applications are queued</option>
+            <option value="paused">Not accepting applications right now</option>
+          </select>
+        </label>
+        <label class="field">Next step shown to visitors <textarea id="s-next" rows="3"></textarea></label>
+        <label class="choice"><input type="checkbox" id="s-confirmed"> <span>Confirmed by the board</span></label>
+        <p><button class="btn" type="submit">Save status</button> <a href="../membership.html">View Membership page</a> <span id="s-saved" class="muted" role="status"></span></p>
+      </form>
+      <h2>Add a notice</h2>
+      <form id="n-form" class="panel">
+        <label class="field">Title <input id="n-title" type="text" required></label>
+        <label class="field">Details <textarea id="n-body" rows="2"></textarea></label>
+        <label class="field">Date (leave empty for an ongoing notice) <input id="n-date" type="date"></label>
+        <p><button class="btn" type="submit">Post notice</button> <a href="../index.html">View home page</a></p>
+      </form>
+      <p><button class="btn btn-quiet" type="button" id="reset">Reset the whole demo</button></p>
+    </section>
+
+    <section role="tabpanel" id="p-records" aria-labelledby="t-records" tabindex="0" hidden>
+      <h2>What stays offline</h2>
+      <p class="source">These stay on paper. The system only notes that the step happened.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Record</th><th scope="col">Where it stays</th><th scope="col">What the system notes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Copies of firearms ID, driver's license, NRA card</th><td>Club mailbox today. Board to decide how long they are kept.</td><td>"Seen" yes or no, by whom, when. Never the number or the image.</td></tr>
+          <tr><th scope="row">Signed application and member waiver</th><td>Paper originals, checked at orientation.</td><td>"Original checked at orientation" yes or no.</td></tr>
+          <tr><th scope="row">Guest releases and sign-in book</th><td>Paper, at the range.</td><td>Nothing.</td></tr>
+          <tr><th scope="row">Dues payments (check or cash)</th><td>Club treasurer's records.</td><td>"Payment recorded" yes or no. No amounts or check numbers.</td></tr>
+          <tr><th scope="row">Gate lock codes and badge numbers</th><td>Lead RSO and membership chair.</td><td>Nothing.</td></tr>
+          <tr><th scope="row">Incident reports</th><td>Board.</td><td>Nothing.</td></tr>
+          <tr><th scope="row">Member contact details and mail preference</th><td>Proposed: the contact register.</td><td>Name, email, email status, mailing preference, opt-out for optional updates.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<script src="../data/club.js"></script>
+<script src="../data/office-fixtures.js"></script>
+<script src="../assets/lib/intake.js"></script>
+<script src="../assets/lib/bulletin.js"></script>
+<script src="../data/review-backend.js"></script>
+<script src="../assets/review-bootstrap.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+/* Club office: same identity, quieter. Familiar forms and tables. */
+.office-head .role-pick { margin-left: auto; color: #ddd; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.office-head select { font: inherit; font-size: 15px; padding: 6px; min-height: 40px; max-width: 220px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 3px solid var(--black); margin: 14px 0 0; }
+.tabs button { font: inherit; font-size: 15px; background: #ece8db; border: 1px solid var(--rule); border-bottom: 0; padding: 10px 14px; cursor: pointer; min-height: 44px; color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--black); color: var(--gold-bright); font-weight: 700; }
+[role="tabpanel"] { padding: 16px 0; }
+.split { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+.split > * { min-width: 0; }
+.pick-list { list-style: none; padding: 0; margin: 0; }
+.pick-list button { display: block; width: 100%; text-align: left; font: inherit; background: #fff; border: 1px solid var(--rule); border-left: 5px solid var(--rule); padding: 9px 11px; margin: 0 0 6px; cursor: pointer; }
+.pick-list button[aria-current="true"] { border-left-color: var(--gold); background: #fbf3cf; }
+.pick-list small { display: block; color: var(--muted); }
+.warn-count { color: var(--stop); font-weight: 700; }
+.track { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 8px 0 12px; }
+.track li { font-size: 13px; padding: 4px 8px; background: #ece8db; border-radius: 2px; }
+.track li.done { background: #d8e8d6; }
+.track li.now { background: var(--black); color: var(--gold-bright); font-weight: 700; }
+.panel { background: #fff; border: 1px solid var(--rule); padding: 12px 16px; margin: 0 0 14px; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+legend { font-weight: 700; margin-bottom: 6px; }
+.choice { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+.choice input { margin-top: 5px; width: 18px; height: 18px; flex: none; }
+.field { display: block; margin: 0 0 10px; font-weight: 600; }
+.field input, .field textarea, .field select { display: block; width: 100%; font: inherit; font-weight: 400; padding: 8px; border: 1px solid #a9a395; border-radius: 2px; margin-top: 4px; }
+.btn[disabled] { background: #888; cursor: not-allowed; }
+.btn-quiet { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+.btn-quiet:hover { background: #eee; color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.err { color: var(--stop); font-weight: 700; }
+.stepper { list-style: none; display: flex; padding: 0; margin: 0 0 12px; gap: 4px; counter-reset: st; flex-wrap: wrap; }
+.stepper li { counter-increment: st; padding: 6px 10px; background: #ece8db; font-size: 14px; }
+.stepper li::before { content: counter(st) ". "; font-weight: 700; }
+.stepper li.on { background: var(--black); color: var(--gold-bright); }
+.funnel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 8px 0 14px; border: 1px solid var(--rule); background: #fff; }
+.funnel div { padding: 10px 12px; border-right: 1px solid var(--rule); }
+.funnel div:last-child { border-right: 0; }
+.funnel b { display: block; font-size: 26px; }
+.funnel span { font-size: 14px; color: var(--muted); }
+.st-delivered { color: var(--ok); font-weight: 700; }
+.st-deferred { color: var(--warn); font-weight: 700; }
+.st-bounced { color: var(--stop); font-weight: 700; }
+code { background: #efece2; padding: 0 4px; }
+@media (max-width: 760px) {
+  .split { grid-template-columns: 1fr; }
+  .office-head .role-pick { font-size: 12px; }
+  .office-head select { max-width: 170px; font-size: 14px; }
+  .office-head .club span { display: none; }
+  .funnel { grid-template-columns: repeat(2, 1fr); }
+  .funnel div:nth-child(2) { border-right: 0; }
+  .funnel div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .tabs button { font-size: 14px; padding: 9px 10px; }
+}
+
+/* ---- Final pass: the club's black and emblem gold, one typeface ---- */
+@font-face { font-family: "IH Sans"; font-weight: 400 700; font-display: swap; src: url(fonts/ih-sans.woff2) format("woff2"); }
+body.office {
+  --sans: "IH Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --rule: #dddddd; --paper: #ffffff; --muted: #474747; --black: #111111;
+  --ink: #161616; --ink-2: #474747; --ink-3: #6a6a6a; --line: #dddddd; --sheet: #ffffff; --gold: #c2a21b; --gold-text: #75610c; --gold-wash: #fbf4d6;
+  font-family: var(--sans); background: #ffffff; color: var(--ink); font-variant-numeric: lining-nums; accent-color: #111111;
+}
+.office .demo-band { font: 400 14px/1.3 var(--sans); background: var(--gold); color: #111; }
+.office .demo-band .wrap { padding-top: 6px; padding-bottom: 6px; }
+.office .demo-band strong { font-weight: 700; color: #111; }
+.office .masthead { background: #111111; color: #fff; border: 0; box-shadow: none; margin-bottom: 0; }
+.office .masthead .wrap { min-height: 76px; }
+.office .masthead .emblem img { width: 52px; }
+.office .masthead .club b { font: 700 19px/1.15 var(--sans); letter-spacing: -0.005em; color: #fff; text-transform: none; }
+.office .masthead .club span { font: 400 14px/1.2 var(--sans); letter-spacing: 0; color: #b5b5b5; margin-top: 3px; text-transform: none; }
+.office .role-pick { font: 600 14px/1 var(--sans); color: #e8e8e8; gap: 8px; }
+.office .role-pick select { font: 400 15px/1.2 var(--sans); background: #fff; color: var(--ink); border: 0; border-radius: 0; padding: 8px 10px; }
+.office main { padding-top: 8px; }
+.office #role-note { font-size: 14px; margin: 14px 0 0; color: var(--ink-2); }
+.office h2 { font: 700 30px/1.12 var(--sans); letter-spacing: -0.012em; border: 0; padding: 0; margin: 4px 0 14px; }
+.office h3 { font: 700 25px/1.12 var(--sans); letter-spacing: -0.012em; margin: 0 0 6px; }
+.office h4 { font: 600 15px/1.2 var(--sans); color: var(--ink-2); margin: 22px 0 8px; }
+.office .tabs { border-bottom: 2px solid #111; gap: 4px; margin-top: 18px; }
+.office .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; font: 600 16px/1 var(--sans); color: var(--ink-2); padding: 14px 12px 11px; margin-bottom: -2px; }
+.office .tabs button:hover { color: var(--ink); }
+.office .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+.office [role="tabpanel"] { padding-top: 26px; }
+.office .pick-list button { background: #fff; border: 0; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; border-radius: 0; padding: 13px 16px; margin-bottom: 0; }
+.office .pick-list button strong { font: 700 18px/1.2 var(--sans); }
+.office .pick-list button[aria-current="true"] { border-left-color: var(--gold); background: var(--gold-wash); }
+.office .track li, .office .stepper li { background: none; }
+.office code { background: #f3f3f1; }
+.office .pick-list small { margin-top: 4px; color: var(--ink-2); }
+.office #app-detail { background: #fff; border: 1px solid #bdbdbd; border-top: 4px solid var(--gold); border-radius: 0; padding: 26px 28px; }
+.office .track { gap: 0; margin: 18px 0 22px; counter-reset: tk; }
+.office .track li { counter-increment: tk; flex: 1 1 0; min-width: 96px; background: none; border-radius: 0; padding: 10px 8px 0 0; font-size: 14px; line-height: 1.25; color: var(--ink-3); position: relative; border-top: 3px solid var(--line); }
+.office .track li::before { content: counter(tk) "  "; position: static; width: auto; height: auto; background: none; border: 0; border-radius: 0; color: var(--ink-3); font: 700 14px/1 var(--sans); display: block; margin-bottom: 4px; }
+.office .track li.done { color: #2d6a43; border-top-color: #2d6a43; }
+.office .track li.done::before { content: "\2713"; background: none; border: 0; color: #2d6a43; font-family: var(--sans); }
+.office .track li.now { color: var(--ink); font-weight: 600; border-top-color: var(--gold); }
+.office .track li.now::before { background: none; border: 0; color: var(--gold-text); }
+.office .panel { background: #f3f3f1; border: 0; border-radius: 0; padding: 20px 22px; }
+.office .btn { font: 600 16px/1 var(--sans); padding: 13px 18px; border-radius: 0; border: 0; cursor: pointer; display: inline-flex; align-items: center; background: #111; color: #fff; }
+.office .btn:hover { background: #333; }
+.office .btn-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px #111; }
+.office .btn-quiet:hover { background: #f3f3f1; }
+.office .btn[disabled] { background: #d4d4d4; color: #fff; box-shadow: none; }
+.office .feed-note { border-radius: 0; border-left-width: 4px; }
+.office .stepper li { background: none; border-bottom: 3px solid var(--line); font: 600 15px/1 var(--sans); color: var(--ink-3); padding: 8px 14px 10px 0; margin-right: 10px; }
+.office .stepper li.on { color: var(--ink); border-bottom-color: var(--gold); }
+.office .funnel { border: 0; border-top: 2px solid #111; background: none; gap: 0; }
+.office .funnel div { background: none; color: var(--ink); border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 16px 20px 14px; }
+.office .funnel div:last-child { border-right: 0; }
+.office .funnel b { font: 700 46px/1 var(--sans); letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+.office .funnel span { color: var(--ink-2); font: 400 15px/1.3 var(--sans); display: block; margin-top: 6px; }
+.office table { border-radius: 0; overflow: hidden; border: 0; border-top: 2px solid #111; background: #fff; }
+.office thead th { background: #f3f3f1; font: 600 13px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.office legend { font: 700 17px/1.2 var(--sans); }
+.office .field { font: 600 14px/1.2 var(--sans); color: var(--ink-2); }
+.office .field input, .office .field textarea, .office .field select { font: 400 16px/1.4 var(--sans); color: var(--ink); background: #fff; border-radius: 0; border-color: #bdbdbd; padding: 10px; }
+@media (max-width: 760px) {
+  .office #app-detail { padding: 20px 16px; }
+  .office .track li { min-width: 70px; font-size: 12px; }
+  .office .funnel b { font-size: 36px; }
+  .office .funnel div { border-right: 0; border-bottom: 1px solid var(--line); }
+  .office .tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .office .tabs button { white-space: nowrap; }
+}
